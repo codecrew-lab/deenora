@@ -12,6 +12,7 @@ self.PRECACHE = [
  "assets/img/icon-maskable-512.png",
  "assets/img/icon.svg",
  "assets/img/lattice.svg",
+ "assets/js/boot.js",
  "assets/js/core/dom.js",
  "assets/js/core/i18n.js",
  "assets/js/core/nav.js",

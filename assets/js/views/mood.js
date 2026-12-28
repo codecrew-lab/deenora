@@ -4,6 +4,7 @@ import { state, update } from '../core/store.js';
 import { todayKey, fmtDate, weekday, parseKey, fmtHM } from '../core/time.js';
 import { emptyState, toast, haptic } from '../core/ui.js';
 import { pageHead, cardTitle, live, formModal, entryRow, removeWithUndo, dayField, lineChart, lastDays, dowName, segmented } from '../core/widgets.js';
+import { paused } from '../core/pause.js';
 import { moodOn } from '../services/metrics.js';
 import { timeOf } from './water.js';
 
@@ -24,7 +25,7 @@ async function moodForm(e, after) {
   update((s) => { if (e) Object.assign(s.mood.find((x) => x.id === e.id), v); else s.mood.push({ id: uid(), at: Date.now(), ...v }); }); after?.();
 }
 export async function journalForm(e, after, kind = 'journal') {
-  const v = await formModal({ title: t(e ? 'common.edit' : 'journal.new'), fields: [{ k: 'kind', label: t('journal.kind'), type: 'select', value: e?.kind || kind, options: ['journal', 'gratitude', 'reflection'].map((x) => ({ value: x, label: t('journal.' + x) })) }, { k: 'text', label: t('journal.text'), type: 'textarea', value: e?.text, required: true, placeholder: t('journal.ph.' + (e?.kind || kind)) }, dayField(e?.day)], onDelete: e && (() => removeWithUndo((s) => s.journal, e.id, after)) });
+  const v = await formModal({ title: t(e ? 'common.edit' : 'journal.new'), fields: [{ k: 'kind', label: t('journal.kind'), type: 'select', value: e?.kind || kind, options: ['journal', 'gratitude', 'reflection'].map((x) => ({ value: x, label: t('journal.' + x) })) }, { k: 'text', label: t('journal.text'), type: 'textarea', value: e?.text, required: true, placeholder: t(paused() && (e?.kind || kind) === 'gratitude' ? 'pause.gratitude' : 'journal.ph.' + (e?.kind || kind)) }, dayField(e?.day)], onDelete: e && (() => removeWithUndo((s) => s.journal, e.id, after)) });
   if (!v) return;
   update((s) => { if (e) Object.assign(s.journal.find((x) => x.id === e.id), v); else s.journal.push({ id: uid(), at: Date.now(), ...v }); }); if (!e) toast(t('common.saved')); after?.();
 }

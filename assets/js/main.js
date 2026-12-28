@@ -98,10 +98,13 @@ async function render() {
   clear(host);
   if (!isLanding) {
     const section = sectionOf(route);
-    if (GROUPS[section] && section !== route) host.append(subNav(section, route));
+    if (GROUPS[section] && section !== route && !routePaused(section)) host.append(subNav(section, route));
   }
   el.classList.add('view-enter');
   host.append(el);
+  // Bring the current tab into view
+  const bar = host.querySelector('.subnav'), tab = bar?.querySelector('.on');
+  if (tab) { const a = bar.getBoundingClientRect(), b = tab.getBoundingClientRect(); bar.scrollLeft += b.left - a.left - (a.width - b.width) / 2; }
   if (!isLanding) { window.scrollTo({ top: 0 }); }
   document.title = route === 'welcome' ? 'DEENORA — ' + t('brand.tagline') : `${t('nav.' + route)} · DEENORA`;
   if (!isLanding && document.activeElement === document.body) $('#main').focus({ preventScroll: true });
@@ -110,7 +113,7 @@ async function render() {
 function subNav(section, route) {
   return h('nav', { class: 'subnav', 'aria-label': t('nav.' + section) },
     h('a', { href: '#/' + section, class: 'chip' }, icon('chevL', 'sm flip-rtl'), t('nav.' + section)),
-    GROUPS[section].map((i) => h('a', { href: '#/' + i.id, class: 'chip' + (i.id === route ? ' on' : ''), 'aria-current': i.id === route ? 'page' : null }, t('nav.' + i.id), lock(i.id))));
+    GROUPS[section].map((i) => h('a', { href: '#/' + i.id, class: 'chip' + (i.id === route || (route === 'dua' && i.id === 'duas') ? ' on' : ''), 'aria-current': i.id === route ? 'page' : null }, t('nav.' + i.id), lock(i.id))));
 }
 
 function navLink(id, ic, activeRoute) {
@@ -126,9 +129,9 @@ function renderChrome(route) {
     h('button', { class: 'btn search-trigger', onclick: () => go('search') }, icon('search', 'sm'), h('span', { class: 'grow' }, t('search.placeholderShort')), h('kbd', {}, '/')),
     h('div', { class: 'nav-group' }, PRIMARY.map((p) => {
       const on = p.route === route || section === p.route;
-      return h('a', { class: 'nav-link', href: '#/' + p.route, 'aria-current': on && !(GROUPS[p.route] && route !== p.route) ? 'page' : null, 'data-open': on ? 'true' : null }, icon(p.icon), h('span', {}, t('nav.' + p.id)));
+      return h('a', { class: 'nav-link', href: '#/' + p.route, 'aria-current': on && !(GROUPS[p.route] && route !== p.route) ? 'page' : null, 'data-open': on ? 'true' : null }, icon(p.icon), h('span', {}, t('nav.' + p.id)), lock(p.id));
     })),
-    ...Object.keys(GROUPS).filter((g) => g === section).map((g) => h('div', { class: 'nav-group' }, h('p', { class: 'eyebrow' }, t('nav.' + g)), GROUPS[g].map((i) => navLink(i.id, i.icon, route)))),
+    ...Object.keys(GROUPS).filter((g) => g === section && !routePaused(g)).map((g) => h('div', { class: 'nav-group' }, h('p', { class: 'eyebrow' }, t('nav.' + g)), GROUPS[g].map((i) => navLink(i.id, i.icon, route)))),
     h('div', { class: 'sidebar-foot' },
       installSlot(() => h('div', { class: 'inst-side' }, h('b', {}, t('inst.title')), h('p', {}, t('inst.short')), installButton('btn primary'))),
       navLink('reminders', 'bell', route),

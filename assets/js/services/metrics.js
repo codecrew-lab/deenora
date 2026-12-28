@@ -1,5 +1,6 @@
 // Read-only selectors. Every screen gets its numbers here, so a figure has one definition.
 // `null` always means "nothing recorded" and is never turned into a zero for averages.
+import { openItems } from '../core/pause.js';
 import { state, PRAYERS } from '../core/store.js';
 import { addDays, todayKey, weekday, daysInMonth, keyOf, parseKey } from '../core/time.js';
 import { t, num } from '../core/i18n.js';
@@ -63,7 +64,7 @@ export function habitDue(hb, k) {
   return true;
 }
 export const habitWeekCount = (hb, k = todayKey()) => weekDays(k).filter((d) => hb.done[d]).length;
-export function habitsOn(k) { const due = state.habits.filter((x) => habitDue(x, k)); return { due, done: due.filter((x) => x.done[k]).length }; }
+export function habitsOn(k) { const due = openItems(state.habits).filter((x) => habitDue(x, k)); return { due, done: due.filter((x) => x.done[k]).length }; }
 /** Completion over the last n days, counted only from the day the habit was created. */
 export function habitRate(hb, n = 30) {
   const today = todayKey(), days = Array.from({ length: n }, (_, i) => addDays(today, -i)).filter((k) => k >= hb.created);

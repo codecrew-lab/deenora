@@ -16,6 +16,6 @@ for (const [w, hh] of [[360, 780], [820, 1180], [1366, 768], [1920, 1080]]) {
 await p.evaluate(() => document.querySelector('.home-foot .btn[href]').click()); await wait(900); say(/#\/quran\/1/.test(p.url()), 'start reading opens the Quran');
 await seed(p, { prefs: { dashboard: 'next,today,lifestyle,water,move,sleep,mood,habits,tasks,goals,quran,dhikr,dua,week,quick'.split(',') } }); await open(p, 'home'); say((await titles()).join() === WANT, 'untouched old order moves to the new one');
 await seed(p, { prefs: { dashboard: 'water,next,today,lifestyle,move,sleep,mood,habits,tasks,goals,quran,dhikr,dua,week,quick'.split(',') } }); await open(p, 'home'); say((await titles())[0] === 'water', "a user's own order is kept");
-await seed(p, { ...NAME, prefs: { pauseWorship: true } }); await open(p, 'home'); say((await titles()).join() === 'prayer, quran, duas and dhikr are disabled,today’s tasks,water', 'menstruation mode stays tidy');
+await seed(p, { ...NAME, prefs: { pauseWorship: true } }); await open(p, 'home'); say((await titles()).join() === 'spiritual features are disabled,today’s tasks,water', 'menstruation mode stays tidy');
 await p.evaluate(() => [...document.querySelectorAll('.dash button')].find((e) => /Add a task/.test(e.innerText)).click()); await wait(400); say(!!(await p.$('.modal')), 'add a task opens');
 say(!errs.length, 'no page errors', errs); console.log(bad ? bad + ' failed' : 'all passed'); await b.close(); process.exitCode = bad ? 1 : 0;

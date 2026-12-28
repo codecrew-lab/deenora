@@ -5,7 +5,7 @@ import { state } from '../core/store.js';
 import { todayKey, weekday, parseKey, addDays } from '../core/time.js';
 import { pageHead, cardTitle, segmented, barChart, lineChart, lastDays, dowName, stat } from '../core/widgets.js';
 import { notice } from '../core/ui.js';
-import { paused, PAUSES } from '../core/pause.js';
+import { paused, openItems, PAUSES } from '../core/pause.js';
 import { pausedNote } from './paused.js';
 import * as M from '../services/metrics.js';
 
@@ -17,7 +17,7 @@ export async function render() {
     spiritual: [['prayer', (k) => (M.prayersOn(k).some(Boolean) ? M.prayedOn(k) : null)], ['quran', nz(M.quranOn)], ['dhikr', nz(M.dhikrOn)]],
     physical: [['water', nz(M.waterOn), (v) => M.fmtWater(v)], ['exercise', nz(M.exerciseOn), M.fmtDur], ['steps', nz(M.stepsOn)], ['sleep', M.sleepOn, M.fmtDur]],
     mental: [['mood', M.moodOn, (v) => t('mood.' + Math.round(v)), 'line'], ['journal', nz((k) => M.journalOn(k))], ['gratitude', nz((k) => M.journalOn(k, 'gratitude'))]],
-    productivity: [['tasks', nz(M.tasksDoneOn)], ['reading', nz((k) => M.sessionsOn(k, 'reading')), M.fmtDur], ['study', nz((k) => M.sessionsOn(k, 'study')), M.fmtDur], ['habits', nz((k) => state.habits.filter((x) => x.done[k]).length)]],
+    productivity: [['tasks', nz(M.tasksDoneOn)], ['reading', nz((k) => M.sessionsOn(k, 'reading')), M.fmtDur], ['study', nz((k) => M.sessionsOn(k, 'study')), M.fmtDur], ['habits', nz((k) => openItems(state.habits).filter((x) => x.done[k]).length)]],
   };
   function draw() {
     clear(box);

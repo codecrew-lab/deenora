@@ -2,7 +2,7 @@
 import { h, icon } from '../core/dom.js';
 import { t, num } from '../core/i18n.js';
 import { GROUPS } from '../core/nav.js';
-import { routePaused } from '../core/pause.js';
+import { routePaused, openItems } from '../core/pause.js';
 import { state } from '../core/store.js';
 import { todayKey } from '../core/time.js';
 import * as M from '../services/metrics.js';
@@ -23,7 +23,7 @@ function liveText(id) {
     case 'habits': { const x = M.habitsOn(k); return x.due.length ? `${num(x.done)} / ${num(x.due.length)}` : null; }
     case 'tasks': { const n = M.tasksFor(k).length; return n ? t('live.tasks', { n }) : null; }
     case 'reading': return M.sessionsOn(k, 'reading') ? M.fmtDur(M.sessionsOn(k, 'reading')) : null;
-    case 'goals': { const n = state.goals.filter((g) => g.status === 'active').length; return n ? t('live.goals', { n }) : null; }
+    case 'goals': { const n = openItems(state.goals).filter((g) => g.status === 'active').length; return n ? t('live.goals', { n }) : null; }
     default: return null;
   }
 }

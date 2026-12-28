@@ -4,6 +4,7 @@ import { state, update, pushRecent } from '../core/store.js';
 import { emptyState } from '../core/ui.js';
 import { pageHead } from '../core/widgets.js';
 import { duaArabic } from './duaarabic.js';
+import { paused } from '../core/pause.js';
 import { globalSearch, KINDS } from '../services/search.js';
 
 const IDEAS = ['anxiety', 'travel', 'forgiveness', 'parents', 'sleep', 'wudu', 'rain'];
@@ -11,11 +12,11 @@ export async function render() {
   let filter = 'all', seq = 0;
   const out = h('div', { class: 'search-results', 'aria-live': 'polite' });
   const save = (q) => { if (q.length > 1) update((s) => pushRecent(s.search.recent, q, 8), { silent: true }); };
-  const input = h('input', { class: 'input', type: 'search', placeholder: t('search.placeholder'), 'aria-label': t('nav.search'), autocomplete: 'off' });
+  const input = h('input', { class: 'input', type: 'search', placeholder: t(paused() ? 'search.placeholderShort' : 'search.placeholder'), 'aria-label': t('nav.search'), autocomplete: 'off' });
   const use = (q) => { input.value = q; run(); };
   async function run() {
     const q = input.value.trim(), mine = ++seq;
-    if (!q) { clear(out).append(state.search.recent.length ? h('section', {}, h('div', { class: 'hstack between' }, h('h3', {}, t('search.recent')), h('button', { class: 'btn ghost sm', onclick: () => { update((s) => { s.search.recent = []; }); run(); } }, t('search.clear'))), h('div', { class: 'chips' }, state.search.recent.map((r) => h('button', { class: 'chip', onclick: () => use(r) }, icon('clock', 'sm'), r)))) : '', h('section', {}, h('h3', {}, t('search.try')), h('div', { class: 'chips' }, IDEAS.map((i) => h('button', { class: 'chip', onclick: () => use(t('cat.' + i)) }, t('cat.' + i)))))); return; }
+    if (!q) { clear(out); if (paused()) return; out.append(state.search.recent.length ? h('section', {}, h('div', { class: 'hstack between' }, h('h3', {}, t('search.recent')), h('button', { class: 'btn ghost sm', onclick: () => { update((s) => { s.search.recent = []; }); run(); } }, t('search.clear'))), h('div', { class: 'chips' }, state.search.recent.map((r) => h('button', { class: 'chip', onclick: () => use(r) }, icon('clock', 'sm'), r)))) : '', h('section', {}, h('h3', {}, t('search.try')), h('div', { class: 'chips' }, IDEAS.map((i) => h('button', { class: 'chip', onclick: () => use(t('cat.' + i)) }, t('cat.' + i)))))); return; }
     const r = await globalSearch(q);
     if (mine !== seq) return;
     const kinds = KINDS.filter((k) => r[k]?.length);

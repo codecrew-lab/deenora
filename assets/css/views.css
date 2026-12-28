@@ -525,3 +525,19 @@ body.reading .book-nav { margin: 0 auto; padding: 12px 0; } body.reading .book-p
 .hub-card.locked { border-style: dashed; } .hub-card.locked .ic, .hub-card.locked .live { color: var(--champagne); }
 .paused-card .empty { gap: 12px; } .paused-card .btn .icon-svg { width: 16px; height: 16px; color: inherit; opacity: 1; } .paused-card h1, .paused-card h2 { font-family: var(--font-display); font-weight: 400; font-size: 1.6rem; } .paused-card .empty .btn { margin: 6px auto; }
 .paused-note a { white-space: nowrap; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ===== TIDY ROWS ===== nothing wider than the phone, no lone leftovers on a second line */
+.stack { grid-template-columns: minmax(0, 1fr); }
+.entry:last-child, .set-row:last-child { padding-bottom: 2px; }
+.paused-card .empty { padding: var(--s-5) var(--s-3); }
+.dk-done { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .dk-done .dua-ar { margin: 0; min-width: 0; }
+.goal-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+@media (max-width: 600px) {
+  .stats:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .stats:has(> :nth-child(3):last-child) .stat { align-content: start; } .stats:has(> :nth-child(3):last-child) .stat b { font-size: 1.12rem; white-space: nowrap; }
+  .pray-row { flex-wrap: wrap; gap: 8px; } .pray-row .pname { flex: 1 0 100%; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; } .pray-row .pstatus { flex: 1 0 100%; } .pray-row .pstatus button { flex: 1; display: inline-flex; align-items: center; justify-content: center; }
+  .table .ap { display: none; } .table-wrap .table { width: 100%; } .table-wrap .table :is(th, td) { padding-inline: 4px; font-size: 0.78rem; }
+  .set-row:has(> .ctl > .switch) { flex-wrap: nowrap; } .set-row .ctl:has(> .switch) { width: auto; }
+}
+.fold > summary b { white-space: nowrap; }
+@media (max-width: 420px) { .segmented button { padding: 0 9px; } }

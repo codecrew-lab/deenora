@@ -103,7 +103,7 @@
 .switch input:focus-visible + span { outline: 2px solid var(--blush); outline-offset: 3px; }
 
 /* ---------- Lists ---------- */
-.rows { display: grid; }
+.rows { display: grid; grid-template-columns: minmax(0, 1fr); }
 .row { display: flex; align-items: center; gap: var(--s-3); padding: 14px 4px; border-bottom: 1px solid var(--glass-border); min-height: 56px; }
 .row:last-child { border-bottom: 0; }
 .row .grow { flex: 1; min-width: 0; }
@@ -113,7 +113,7 @@ a.row, button.row { color: inherit; width: 100%; text-align: start; transition: 
 a.row:hover, button.row:hover { background: var(--glass-bg); text-decoration: none; }
 
 /* ---------- Grid helpers ---------- */
-.grid { display: grid; gap: var(--s-4); }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
 .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }

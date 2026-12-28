@@ -89,7 +89,7 @@ export async function render({ go }) {
         ['spiritual', ['salah', 'quran', 'duas', 'dhikr', 'qibla', 'ramadan', 'learn']],
         ['wellness', ['water', 'exercise', 'walking', 'sleep', 'mood']],
         ['growth', ['habits', 'tasks', 'reading', 'goals', 'routines']],
-      ].map(([k, items], i) => h('article', { class: 'card e2 pillar' }, h('span', { class: 'num' }, `0${i + 1}`), h('h3', {}, t('nav.' + k)), h('p', {}, t(`landing.p_${k}`)), h('ul', {}, items.map((x) => h('li', {}, t('nav.' + x)))))))),
+      ].filter(([k]) => !state.prefs.pauseWorship || k !== 'spiritual').map(([k, items], i) => h('article', { class: 'card e2 pillar' }, h('span', { class: 'num' }, `0${i + 1}`), h('h3', {}, t('nav.' + k)), h('p', {}, t(`landing.p_${k}`)), h('ul', {}, items.map((x) => h('li', {}, t('nav.' + x)))))))),
 
     h('section', { class: 'l-section', style: { paddingTop: 0 } },
       h('p', { class: 'eyebrow' }, t('landing.s2eyebrow')),
@@ -97,7 +97,7 @@ export async function render({ go }) {
       h('div', { class: 'features' }, [
         ['salah', 'landing.f1t', 'landing.f1'], ['duas', 'landing.f2t', 'landing.f2'], ['quran', 'landing.f3t', 'landing.f3'], ['qibla', 'landing.f4t', 'landing.f4'],
         ['moon', 'landing.f5t', 'landing.f5'], ['leaf', 'landing.f6t', 'landing.f6'], ['target', 'landing.f7t', 'landing.f7'], ['chart', 'landing.f8t', 'landing.f8'],
-      ].map(([ic, a, b]) => h('article', { class: 'card feature' }, icon(ic), h('h3', {}, t(a)), h('p', {}, t(b)))))),
+      ].filter(([ic]) => !state.prefs.pauseWorship || ['leaf', 'target', 'chart'].includes(ic)).map(([ic, a, b]) => h('article', { class: 'card feature' }, icon(ic), h('h3', {}, t(a)), h('p', {}, t(b)))))),
 
     h('section', { class: 'l-section', style: { paddingTop: 0 } },
       h('p', { class: 'eyebrow' }, t('landing.s3eyebrow')),
