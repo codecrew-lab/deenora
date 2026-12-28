@@ -75,7 +75,7 @@ function merge(base, saved) {
   if (typeof base !== 'object' || base === null) return saved === undefined ? base : saved;
   const out = { ...base };
   if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
-    for (const k of Object.keys(saved)) out[k] = k in base ? merge(base[k], saved[k]) : saved[k];
+    for (const k of Object.keys(saved)) if (k !== '__proto__') out[k] = k in base ? merge(base[k], saved[k]) : saved[k];
   }
   return out;
 }
