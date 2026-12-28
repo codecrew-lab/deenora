@@ -45,6 +45,7 @@ self.PRECACHE = [
  "assets/js/views/dashboard.js",
  "assets/js/views/deeds.js",
  "assets/js/views/dhikr.js",
+ "assets/js/views/duaarabic.js",
  "assets/js/views/duas.js",
  "assets/js/views/exercise.js",
  "assets/js/views/goals.js",

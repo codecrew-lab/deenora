@@ -3,6 +3,7 @@ import { t, num } from '../core/i18n.js';
 import { state, update, pushRecent } from '../core/store.js';
 import { emptyState } from '../core/ui.js';
 import { pageHead } from '../core/widgets.js';
+import { duaArabic } from './duaarabic.js';
 import { globalSearch, KINDS } from '../services/search.js';
 
 const IDEAS = ['anxiety', 'travel', 'forgiveness', 'parents', 'sleep', 'wudu', 'rain'];
@@ -21,8 +22,8 @@ export async function render() {
     if (filter !== 'all' && !kinds.includes(filter)) filter = 'all';
     clear(out);
     if (!kinds.length) { out.append(emptyState('search', t('search.none'), t('search.noneText', { q }))); return; }
-    out.append(h('div', { class: 'chips scroll' }, ['all', ...kinds].map((k) => h('button', { class: 'chip', 'aria-pressed': String(k === filter), onclick: () => { filter = k; run(); } }, t('search.k.' + k), k !== 'all' && num(r[k].length)))));
-    for (const k of kinds) if (filter === 'all' || filter === k) out.append(h('section', {}, h('h3', {}, t('search.k.' + k)), r[k].slice(0, filter === k ? 100 : 5).map((x) => h('a', { class: 'hit', href: x.href, onclick: () => { save(q); if (x.dhikr) update((s) => { s.dhikr.active = x.dhikr; }); } }, icon(x.icon), h('span', { style: { minWidth: 0 } }, h('span', { dir: 'auto' }, x.title), x.sub && h('div', { class: 's', dir: 'auto' }, x.sub)))), filter === 'all' && r[k].length > 5 && h('button', { class: 'btn ghost sm', onclick: () => { filter = k; run(); } }, t('search.more', { n: r[k].length - 5 }))));
+    out.append(h('div', { class: 'chips scroll' }, ['all', ...kinds].map((k) => h('button', { class: 'chip', 'aria-pressed': String(k === filter), onclick: () => { filter = k; run(); } }, t('search.k.' + k), k !== 'all' && h('span', { class: 'chip-n num' }, num(r[k].length))))));
+    for (const k of kinds) if (filter === 'all' || filter === k) out.append(h('section', {}, h('h3', {}, t('search.k.' + k)), r[k].slice(0, filter === k ? 100 : 5).map((x) => h('a', { class: 'hit', href: x.href, onclick: () => { save(q); if (x.dhikr) update((s) => { s.dhikr.active = x.dhikr; }); } }, icon(x.icon), h('span', { style: { minWidth: 0, flex: 1 } }, h('span', { dir: 'auto' }, x.title), x.dua ? duaArabic(x.dua, 'line') : x.ar && h('p', { class: 'ar dua-ar line', lang: 'ar', dir: 'rtl' }, x.ar), x.sub && h('div', { class: 's', dir: 'auto' }, x.sub)))), filter === 'all' && r[k].length > 5 && h('button', { class: 'btn ghost sm', onclick: () => { filter = k; run(); } }, t('search.more', { n: r[k].length - 5 }))));
   }
   input.addEventListener('input', debounce(run, 140));
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { save(input.value.trim()); out.querySelector('a.hit')?.focus(); } });

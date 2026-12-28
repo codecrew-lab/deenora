@@ -15,6 +15,7 @@ import { moodPicker } from './mood.js';
 import { habitCheck } from './habits.js';
 import { taskRow, taskForm } from './tasks.js';
 import { saveButton, typeBadge } from './duas.js';
+import { duaArabic } from './duaarabic.js';
 import { dailyDua } from '../data/duas.js';
 import { brandMark } from '../core/dom.js';
 import { widgetPaused } from '../core/pause.js';
@@ -40,7 +41,7 @@ export async function render() {
     goals: () => { const gs = state.goals.filter((g) => g.status === 'active'); return h('section', { class: 'card' }, cardTitle(t('nav.goals'), more('goals')), gs.length ? gs.slice(0, 3).map((g) => { const p = M.goalProgress(g); return metric(g.title, num(Math.min(1, p / g.target), { style: 'percent', maximumFractionDigits: 0 }), p / g.target, '#/goals'); }) : h('p', { class: 'muted' }, t('goal.none.active'))); },
     quran: () => { const l = state.quran.last, n = M.quranOn(k); return h('section', { class: 'card' }, cardTitle(t('nav.quran'), more('quran')), h('p', { class: 'muted', style: { marginBottom: '8px' } }, t('quran.goalLine', { a: n, b: P.goals.quranAyahs })), barLine(n / P.goals.quranAyahs), h('div', { class: 'home-foot' }, h('a', { class: 'btn', href: l ? `#/quran/${l.s}?a=${l.a}` : '#/quran/1' }, l ? t('live.resume', { s: l.name, a: l.a }) : t('quran.start')))); },
     dhikr: () => h('section', { class: 'card' }, cardTitle(t('nav.dhikr'), more('dhikr')), h('div', { class: 'hstack' }, ring(M.dhikrOn(k) / P.goals.dhikr, num(M.dhikrOn(k)), 76, 7), h('a', { class: 'btn', href: '#/dhikr' }, t('dhikr.open')))),
-    dua: () => { const d = dailyDua(k); return h('section', { class: 'card w8 home-dua' }, cardTitle(t('dash.dua'), saveButton(d), more('duas')), h('h3', {}, h('a', { href: '#/dua/' + d.id }, d.ti)), h('p', { class: 'muted' }, d.en), h('div', { class: 'home-foot hstack' }, typeBadge(d), h('small', { class: 'faint' }, d.src))); },
+    dua: () => { const d = dailyDua(k); return h('section', { class: 'card w8 home-dua' }, cardTitle(t('dash.dua'), saveButton(d), more('duas')), h('h3', {}, h('a', { href: '#/dua/' + d.id }, d.ti)), duaArabic(d), h('p', { class: 'muted' }, d.en), h('div', { class: 'home-foot hstack' }, typeBadge(d), h('small', { class: 'faint' }, d.src))); },
     week: () => h('section', { class: 'card w6' }, cardTitle(t('dash.week')), barChart(lastDays(7).map((d) => ({ label: dowName(weekday(d)), value: M.prayersOn(d).some(Boolean) ? M.prayedOn(d) : null })), { label: t('dash.week'), height: 120 })),
     quick: () => h('section', { class: 'card w12' }, cardTitle(t('dash.quick')), h('div', { class: 'tiles' }, [['qibla', 'qibla'], ['duas', 'duas'], ['ramadan', 'moon'], ['learn', 'book'], ['routines', 'clock'], ['insights', 'chart']].map(([r, ic]) => h('a', { class: 'tile', href: '#/' + r }, icon(ic), h('b', {}, t('nav.' + r)))))),
   };

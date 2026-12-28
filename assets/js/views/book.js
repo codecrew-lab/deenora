@@ -65,7 +65,7 @@ export async function book(start) {
     spread.style.setProperty('--sheet-h', target + 'px');
     for (const s of spread.querySelectorAll('.sheet')) {
       const ar = s.classList.contains('arab'), body = s.querySelector('.body'), flow = s.querySelector('.flow'), room = target - 104;
-      let lo = ar ? (wide.matches ? 17 : 19) : 13.5, hi = ar ? 34 : 19;
+      let lo = ar ? (wide.matches ? 17 : 19) : 13, hi = ar ? 34 : 17;
       const k = Math.min(1.8, Math.max(0.7, state.prefs.arabicScale || 1)); if (ar) { lo *= Math.max(1, k); hi = Math.max(lo, hi * k); }
       for (let n = 0; n < 8 && hi - lo > 0.3; n++) { const mid = (lo + hi) / 2; body.style.fontSize = mid + 'px'; if (flow.offsetHeight <= room) lo = mid; else hi = mid; }
       body.style.fontSize = lo.toFixed(1) + 'px';

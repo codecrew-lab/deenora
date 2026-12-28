@@ -78,7 +78,7 @@ export async function render({ go }) {
         h('div', { class: 'assure rise', style: { '--i': 4 } },
           ['landing.a1', 'landing.a2', 'landing.a3'].map((k) => h('span', {}, icon('check'), t(k))))),
       h('div', { class: 'hero-art' }, heroArt(), nextCard,
-        h('div', { class: 'float-card fc2' }, h('p', { class: 'eyebrow' }, t('landing.duaFrom')), h('p', { style: { fontFamily: 'var(--font-display)', fontSize: '1.08rem', lineHeight: 1.4, margin: '6px 0' } }, heroDua.en), h('p', { class: 'faint', style: { fontSize: '0.72rem' } }, heroDua.src)),
+        h('div', { class: 'float-card fc2' }, h('p', { class: 'eyebrow' }, t('landing.duaFrom')), h('p', { class: 'ar', lang: 'ar', dir: 'rtl' }, heroDua.ar), h('p', { class: 'fc-en' }, heroDua.en), h('p', { class: 'faint', style: { fontSize: '0.72rem' } }, heroDua.src)),
         !state.prefs.pauseWorship && h('div', { class: 'float-card fc3' }, h('p', { class: 'eyebrow' }, t('dash.todayPrayers')), h('div', { class: 'fc-big' }, `${doneCount} / 5`), h('div', { class: 'fc-dots' }, PRAYERS.map((p) => h('i', { class: today[p] ? 'on' : '' })))))),
 
     h('section', { class: 'l-section', id: 'everything' },

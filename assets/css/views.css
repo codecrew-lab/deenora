@@ -196,7 +196,7 @@
 .dua-card .en { color: var(--text-1); line-height: 1.65; }
 .dua-actions { display: flex; gap: 4px; flex-wrap: wrap; border-top: 1px solid var(--glass-border); padding-top: 10px; }
 .dua-list-item { display: grid; gap: 6px; }
-.dua-list-item .ar { font-size: calc(1.2rem * var(--arabic-scale)); line-height: 1.8; text-align: right; color: var(--text-2); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.dua-list-item .ar { font-size: calc(1.2rem * var(--arabic-scale)); line-height: 1.8; text-align: right; color: var(--text-2); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
 .dua-list-item h3 { font-size: 1rem; font-weight: 600; }
 .src-box { font-size: var(--fs-sm); color: var(--text-2); display: grid; gap: 6px; padding: 14px 16px; border-radius: var(--r-md); background: rgba(10, 4, 10, 0.18); border: 1px solid var(--glass-border); }
 :root[data-theme="pearl"] .src-box { background: rgba(255, 255, 255, 0.5); }
@@ -505,3 +505,17 @@ body.reading .book-nav { margin: 0 auto; padding: 12px 0; } body.reading .book-p
 @media (max-width: 640px) { .q-go { width: 100%; } .q-go .btn { flex: 1 1 100%; } }
 @media (max-width: 480px) { body.reading .book-nav { gap: 6px; } body.reading .book-nav .btn { flex: 1 1 0; padding-inline: 6px; font-size: 0.78rem; gap: 4px; white-space: nowrap; } }
 .surah-head.big .sh-star b[lang="ar"].n3 { font-size: 1rem; } .surah-head.big .sh-star b.n3:not([lang]) { font-size: 0.86rem; } .sheet .sh-star b[lang="ar"].n3 { font-size: 0.7rem; } .sheet .sh-star b.n3:not([lang]) { font-size: 0.6rem; }
+
+/* ===== DUAS: ARABIC FIRST ===== the Arabic leads, the English sits a little smaller beneath it */
+.dua-ar { text-align: right; color: var(--pearl); } :root[data-theme="pearl"] .dua-ar { color: var(--text-1); }
+.dua-ar.from-quran { font-family: var(--font-quran); }
+.dua-list-item .dua-ar { font-size: calc(1.4rem * var(--arabic-scale)); line-height: 2; color: var(--pearl); } :root[data-theme="pearl"] .dua-list-item .dua-ar { color: var(--text-1); }
+.dua-list-item .dua-ar.from-quran { line-height: 2.2; }
+.home-dua .dua-ar { font-size: calc(1.65rem * var(--arabic-scale)); line-height: 2.1; margin: 4px 0 8px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; } .home-dua .dua-ar.from-quran { line-height: 2.3; }
+.home-dua h3 { font-size: 1.05rem; margin-bottom: 2px; } .home-dua .muted, .dua-list-item .muted { font-size: 0.86rem; line-height: 1.55; }
+.dua-ar.line { font-size: calc(1.12rem * var(--arabic-scale)); line-height: 2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--blush); } :root[data-theme="pearl"] .dua-ar.line { color: var(--text-1); }
+.dua-row .grow, .row .grow:has(.dua-ar) { font-size: 0.9rem; }
+.dua-card .en { font-size: 0.92rem; } .dua-card .tl { font-size: 0.88rem; } .tasbih .muted { font-size: 0.88rem; }
+.float-card .ar { font-size: 1.25rem; line-height: 1.8; text-align: right; } .fc-en { font-size: 0.82rem; line-height: 1.45; color: var(--text-2); margin: 4px 0 6px; }
+.reader .tr { font-size: 0.93rem; line-height: 1.65; }
+.chip-n { margin-inline-start: 6px; opacity: 0.7; }

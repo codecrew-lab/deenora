@@ -8,6 +8,7 @@ import { pageHead, cardTitle } from '../core/widgets.js';
 import { DUAS, DUA_CATEGORIES, DUA_GROUPS, duasIn, getDua, dailyDua, sunnahURL, quranURL } from '../data/duas.js';
 import { getSurah, splitBasmala } from '../services/quran.js';
 import { go } from '../core/nav.js';
+import { duaArabic, duaRow, duaVerses } from './duaarabic.js';
 
 export const normalise = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/['’‘ʿ`-]/g, '');
 const haystack = new Map(DUAS.map((d) => [d.id, normalise([d.ti, d.tl, d.en, d.ar || '', d.ctx, d.src, d.c.join(' ')].join(' '))]));
@@ -36,7 +37,7 @@ export const saveButton = (d) => bookmarkButton({ on: state.duas.saved.includes(
 export function duaItem(d) {
   return h('article', { class: 'card interactive dua-list-item', onclick: (e) => { if (!e.target.closest('button, a')) go('dua/' + d.id); } },
     h('div', { class: 'hstack between', style: { flexWrap: 'nowrap', alignItems: 'flex-start' } }, h('h3', {}, h('a', { href: '#/dua/' + d.id, style: { color: 'inherit' } }, d.ti)), saveButton(d)),
-    d.ar && h('p', { class: 'ar', lang: 'ar' }, d.ar), h('p', { class: 'muted clamp2' }, d.en), h('div', { class: 'hstack' }, typeBadge(d), h('small', { class: 'faint' }, d.src)));
+    duaArabic(d), h('p', { class: 'muted clamp2' }, d.en), h('div', { class: 'hstack' }, typeBadge(d), h('small', { class: 'faint' }, d.src)));
 }
 const list = (ds) => h('div', { class: 'grid g2' }, ds.map(duaItem));
 
@@ -54,13 +55,14 @@ function detail(d) {
   let arabic = d.ar || '', meaning = d.en;
   const paint = (verses) => {
     clear(text);
-    if (verses) text.append(...verses.map((v) => h('div', { class: 'stack', style: { gap: '8px' } }, h('p', { class: 'ar quran-ar', lang: 'ar' }, v.ar), h('p', { class: 'en', dir: 'ltr' }, v.tr, h('small', { class: 'faint' }, ` (${v.s}:${v.n})`)))), h('small', { class: 'faint' }, t('dua.translationBy', { e: verses[0].edition })));
+    if (verses) text.append(...verses.map((v) => h('div', { class: 'stack', style: { gap: '8px' } }, h('p', { class: 'ar quran-ar', lang: 'ar' }, v.ar), v.tr && h('p', { class: 'en', dir: 'ltr' }, v.tr, h('small', { class: 'faint' }, ` (${v.s}:${v.n})`)))), verses[0].edition ? h('small', { class: 'faint' }, t('dua.translationBy', { e: verses[0].edition })) : '');
     else if (d.ar) text.append(h('p', { class: 'ar', lang: 'ar' }, d.ar));
     text.append(h('div', {}, h('p', { class: 'label' }, t('dua.translit')), h('p', { class: 'tl', lang: 'ar-Latn', dir: 'ltr' }, d.tl)), h('div', {}, h('p', { class: 'label' }, t(d.ty === 'q' ? 'dua.brief' : 'dua.meaning')), h('p', { class: 'en', dir: 'ltr' }, d.en)));
   };
   if (d.ty === 'q') {
     text.append(loader());
     const load = () => loadVerses(d).then((v) => { arabic = v.map((x) => x.ar).join(' '); meaning = v.map((x) => x.tr).join(' '); paint(v); })
+      .catch(() => duaVerses(d).then((v) => { arabic = v.map((x) => x.ar).join(' '); paint(v); })) // offline: the Arabic is in the app, with DEENORA's own summary of the meaning
       .catch(() => { paint(null); text.prepend(notice(t('dua.needOnline'), 'warn'), h('button', { class: 'btn', onclick: () => { clear(text).append(loader()); load(); } }, t('common.retry'))); });
     load();
   } else paint(null);
@@ -94,7 +96,7 @@ export async function render({ route, params }) {
     recent: () => { const ds = state.duas.recent.map(getDua).filter(Boolean); return ds.length ? list(ds) : emptyState('clock', t('dua.noRecent'), t('dua.noRecentText')); },
     collections: () => [h('button', { class: 'btn', style: { justifySelf: 'start' }, onclick: async () => { const n = await promptDialog({ title: t('dua.newCollection'), label: t('common.name') }); if (n) { update((s) => s.duas.collections.push({ id: uid(), name: n, ids: [] })); draw(); } } }, icon('plus', 'sm'), t('dua.newCollection')),
       state.duas.collections.length ? state.duas.collections.map((c) => h('section', { class: 'card' }, cardTitle(c.name, h('button', { class: 'btn icon ghost sm', 'aria-label': `${t('common.edit')}: ${c.name}`, onclick: async () => { const n = await promptDialog({ title: t('dua.rename'), label: t('common.name'), value: c.name }); if (n) { update((s) => { s.duas.collections.find((x) => x.id === c.id).name = n; }); draw(); } } }, icon('edit', 'sm')), h('button', { class: 'btn icon ghost sm', 'aria-label': `${t('common.delete')}: ${c.name}`, onclick: () => { const i = state.duas.collections.findIndex((x) => x.id === c.id); const [o] = state.duas.collections.slice(i, i + 1); update((s) => s.duas.collections.splice(i, 1)); draw(); toast(t('common.deleted'), { action: t('common.undo'), onAction: () => { update((s) => s.duas.collections.splice(i, 0, o)); draw(); } }); } }, icon('trash', 'sm'))),
-        c.ids.length ? h('div', { class: 'rows' }, c.ids.map(getDua).filter(Boolean).map((d) => h('a', { class: 'row', href: '#/dua/' + d.id }, h('span', { class: 'grow' }, d.ti)))) : h('p', { class: 'muted' }, t('dua.emptyCollection')))) : emptyState('bookmark', t('dua.noCollections'), t('dua.noCollectionsText'))],
+        c.ids.length ? h('div', { class: 'rows' }, c.ids.map(getDua).filter(Boolean).map((d) => duaRow(d))) : h('p', { class: 'muted' }, t('dua.emptyCollection')))) : emptyState('bookmark', t('dua.noCollections'), t('dua.noCollectionsText'))],
   };
   const tabs = h('div', { class: 'tabs', role: 'tablist' });
   const draw = (q = '') => {
