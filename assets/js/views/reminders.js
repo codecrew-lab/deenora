@@ -1,0 +1,29 @@
+import { h, icon, uid } from '../core/dom.js';
+import { t, num } from '../core/i18n.js';
+import { state, update } from '../core/store.js';
+import { fmtHM, todayKey, pad, activeTZ } from '../core/time.js';
+import { notice } from '../core/ui.js';
+import { pageHead, cardTitle, live, switchEl, formModal, dowName, removeWithUndo } from '../core/widgets.js';
+import { paused } from '../core/pause.js';
+import { pausedNote } from './paused.js';
+import { permission, askPermission, planFor } from '../services/notify.js';
+
+export async function render() {
+  const refresh = () => { list.refresh(); drawPlan(); };
+  const turnOn = async () => { if (permission() === 'default') await askPermission(); perm.refresh(); };
+  const perm = live(() => { const p = permission(); return p === 'granted' ? notice(t('rem.granted')) : p === 'default' ? h('div', { class: 'notice' }, icon('bell'), h('div', { style: { flex: 1 } }, t('rem.default')), h('button', { class: 'btn sm primary', onclick: turnOn }, t('rem.allow'))) : notice(t('rem.' + p), 'warn'); });
+  const edit = async (it) => {
+    const v = await formModal({ title: it ? it.label || t('rem.' + it.id) : t('rem.new'), fields: [...(!it || it.label ? [{ k: 'label', label: t('common.name'), value: it?.label, required: true }, { k: 'cat', label: t('common.category'), type: 'select', value: it?.cat || 'growth', options: ['spiritual', 'wellness', 'growth'].map((c) => ({ value: c, label: t('nav.' + c) })) }] : []), { k: 'time', label: t('common.time'), type: 'time', value: it?.time || '09:00', required: true }, { k: 'days', label: t('habit.days'), type: 'days', value: it?.days || [0, 1, 2, 3, 4, 5, 6] }, { k: 'every', label: t('rem.every'), type: 'number', min: 30, max: 720, step: 15, value: it?.every, hint: t('rem.everyHint') }, { k: 'until', label: t('rem.until'), type: 'time', value: it?.until }],
+      validate: (x) => (!x.days.length ? t('habit.pickDay') : x.every && !x.until ? t('rem.needUntil') : x.every && x.until <= x.time ? t('rem.badUntil') : null), onDelete: it?.label && (() => removeWithUndo((s) => s.reminders.items, it.id, refresh)) });
+    if (!v) return;
+    update((s) => { if (it) Object.assign(s.reminders.items.find((x) => x.id === it.id), v); else s.reminders.items.push({ id: 'u' + uid(), on: true, route: 'reminders', ...v }); });
+    if (!it) turnOn(); refresh();
+  };
+  const list = live(() => { const r = state.reminders; return [
+    h('section', { class: 'card' }, cardTitle(t('rem.prayers')), paused() && pausedNote(), h('div', { class: 'set-row' }, h('div', { class: 'grow' }, t('rem.prayer'), h('div', { class: 'sub' }, state.location ? state.location.name : t('city.needText'))), switchEl(r.prayer, t('rem.prayer'), (on) => { update((s) => { s.reminders.prayer = on; }); if (on) turnOn(); refresh(); })), h('div', { class: 'set-row' }, h('div', { class: 'grow' }, t('rem.lead')), h('div', { class: 'ctl' }, h('select', { class: 'select', 'aria-label': t('rem.lead'), onchange: (e) => { update((s) => { s.reminders.prayerLead = +e.target.value; }); refresh(); } }, [0, 5, 10, 15, 30].map((v) => h('option', { value: v, selected: v === r.prayerLead }, v ? t('rem.minBefore', { n: v }) : t('rem.onTime')))))), h('div', { class: 'set-row' }, h('div', { class: 'grow' }, t('rem.ramadan'), h('div', { class: 'sub' }, t('rem.ramadanSub'))), switchEl(r.ramadan, t('rem.ramadan'), (on) => { update((s) => { s.reminders.ramadan = on; }); if (on) turnOn(); refresh(); }))),
+    ['spiritual', 'wellness', 'growth'].map((c) => h('section', { class: 'card' }, cardTitle(t('nav.' + c)), r.items.filter((x) => x.cat === c).map((it) => h('div', { class: 'set-row' }, h('div', { class: 'grow' }, it.label || t('rem.' + it.id), h('div', { class: 'sub' }, fmtHM(it.time), it.every && it.until ? ` – ${fmtHM(it.until)}, ${t('rem.everyN', { n: it.every })}` : '', ' · ', it.days.length === 7 ? t('habit.daily') : it.days.map((d) => dowName(d)).join(', '))), h('button', { class: 'btn icon ghost sm', 'aria-label': `${t('common.edit')}: ${it.label || t('rem.' + it.id)}`, onclick: () => edit(it) }, icon('edit', 'sm')), switchEl(it.on, it.label || t('rem.' + it.id), (on) => { update((s) => { s.reminders.items.find((x) => x.id === it.id).on = on; }); if (on) turnOn(); refresh(); })))))]; }, 'div', { class: 'stack' });
+  const planBox = h('section', { class: 'card' });
+  const drawPlan = async () => { const p = await planFor(todayKey()); planBox.replaceChildren(cardTitle(t('rem.today'), h('span', { class: 'badge' }, num(p.length))), ...(p.length ? p.map((x) => h('div', { class: 'tl-item', style: { marginBottom: '6px' } }, h('time', {}, fmtHM(`${pad(Math.floor(x.min / 60))}:${pad(x.min % 60)}`)), h('span', { class: 'grow' }, x.title))) : [h('p', { class: 'muted' }, t('rem.nonePlanned'))]), h('p', { class: 'faint', style: { fontSize: '0.78rem', marginTop: '10px' } }, t('rem.tz', { z: activeTZ() }))); };
+  drawPlan();
+  return h('div', { class: 'page' }, pageHead(t('nav.reminders'), t('rem.sub'), h('button', { class: 'btn', onclick: () => { update((s) => { s.reminders.prayer = s.reminders.ramadan = false; s.reminders.items.forEach((x) => { x.on = false; }); }); refresh(); } }, t('rem.allOff')), h('button', { class: 'btn primary', onclick: () => edit() }, icon('plus', 'sm'), t('rem.new'))), h('div', { class: 'stack' }, perm, notice(t('rem.honest')), h('div', { class: 'grid g2', style: { alignItems: 'start' } }, list, planBox)));
+}

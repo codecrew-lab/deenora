@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>DEENORA — Your faith, beautifully connected</title>
+  <meta name="description" content="DEENORA is a free Muslim lifestyle companion: prayer times and tracking, Quran, a sourced dua library, dhikr, Qibla, Ramadan, wellness and personal growth.">
+  <meta name="theme-color" content="#160F17">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..500&family=Inter:wght@400;500;600;700&family=Amiri:wght@400;700&family=Amiri+Quran&display=swap">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/views.css">
+  <script>
+    // Apply theme before first paint to avoid a flash
+    try { var s = JSON.parse(localStorage.getItem('deenora:v1') || '{}'); if (s.prefs && s.prefs.theme === 'pearl') document.documentElement.dataset.theme = 'pearl'; if (s.prefs && s.prefs.arabicScale) document.documentElement.style.setProperty('--arabic-scale', s.prefs.arabicScale); } catch (e) {}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="atmosphere" aria-hidden="true"></div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="roseGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D9BDA9"/><stop offset=".55" stop-color="#E9A9C0"/><stop offset="1" stop-color="#F4C8D7"/></linearGradient>
+    </defs>
+  </svg>
+
+  <!-- Landing (cinematic welcome) renders here -->
+  <div id="landing" hidden></div>
+
+  <!-- Application shell -->
+  <div class="shell" id="shell" hidden>
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation"></aside>
+    <div class="main-col">
+      <header class="topbar" id="topbar"></header>
+      <main class="main" id="main" tabindex="-1"></main>
+    </div>
+  </div>
+  <nav class="bottom-nav" id="bottom-nav" aria-label="Primary" hidden></nav>
+
+  <noscript><p style="padding:24px;color:#FFF5F7">DEENORA needs JavaScript to run.</p></noscript>
+  <script type="module" src="assets/js/main.js"></script>
+</body>
+</html>
