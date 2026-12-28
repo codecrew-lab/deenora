@@ -15,7 +15,7 @@ export async function globalSearch(q) {
   const hit = (...xs) => { const s = normalise(xs.filter(Boolean).join(' ')); return words.every((w) => s.includes(w)); };
   const out = Object.fromEntries(KINDS.map((k) => [k, []]));
   for (const i of [...PRIMARY, ...Object.values(GROUPS).flat(), { id: 'reminders', icon: 'bell' }, { id: 'settings', icon: 'settings' }]) if (hit(t('nav.' + i.id), i.id, t('desc.' + i.id))) out.pages.push({ icon: i.icon, title: t('nav.' + i.id), sub: routePaused(i.id) ? t('pause.short') : null, href: '#/' + i.id });
-  if (!paused()) { // duas and Quran cannot be reached through search in menstruation mode
+  if (!paused()) { // duas, Quran and dhikr cannot be reached through search in menstruation mode
   const ds = searchDuas(q);
   out.duas = ds.map((d) => ({ icon: 'duas', title: d.ti, dua: d, sub: d.src, href: '#/dua/' + d.id }));
   out.saved = ds.filter((d) => state.duas.saved.includes(d.id)).map((d) => ({ icon: 'bookmark', title: d.ti, dua: d, sub: d.src, href: '#/dua/' + d.id }));
@@ -25,7 +25,7 @@ export async function globalSearch(q) {
   try { for (const s of await listSurahs()) if (hit(s.englishName, s.englishNameTranslation, s.name, String(s.number)) || normalise(s.englishName).includes(words.join(''))) out.quran.push({ icon: 'quran', title: `${s.number}. ${s.englishName}`, sub: s.englishNameTranslation, href: '#/quran/' + s.number }); } catch { /* offline and never loaded */ }
   }
   for (const a of ARTICLES) if (hit(a.title, a.summary, ...a.sections.flatMap((s) => [s.h, ...s.p]))) out.learn.push({ icon: 'book', title: a.title, sub: a.summary, href: '#/learn/' + a.id });
-  for (const d of [...ADHKAR, ...state.dhikr.custom]) if (hit(d.tl, d.en, d.ar)) out.dhikr.push({ icon: 'dhikr', title: d.tl, ar: d.ar, sub: d.en, href: '#/dhikr', dhikr: d.id });
+  if (!paused()) for (const d of [...ADHKAR, ...state.dhikr.custom]) if (hit(d.tl, d.en, d.ar)) out.dhikr.push({ icon: 'dhikr', title: d.tl, ar: d.ar, sub: d.en, href: '#/dhikr', dhikr: d.id });
   const rec = (icon, title, sub, href) => { if (hit(title, sub)) out.records.push({ icon, title, sub, href }); };
   state.tasks.forEach((x) => rec('edit', x.title, x.notes || x.list, '#/tasks')); state.habits.forEach((x) => rec('check', x.name, x.cat, '#/habits')); state.goals.forEach((x) => rec('target', x.title, x.desc, '#/goals'));
   state.books.forEach((x) => rec('book', x.title, x.author, '#/reading')); state.routines.forEach((x) => rec('clock', x.name, x.items.map((i) => i.text).join(', '), '#/routines')); state.journal.forEach((x) => rec('journal', x.text.slice(0, 90), x.day, '#/mood')); state.deeds.forEach((x) => rec('sparkle', x.text, x.day, '#/deeds'));

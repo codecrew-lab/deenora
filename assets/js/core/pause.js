@@ -4,11 +4,11 @@
 // Records are untouched: turning it off simply shows everything again.
 import { state } from './store.js';
 
-/** What the mode pauses. Edit these lists to change it; the dhikr counter, Qibla and knowledge stay open. */
+/** What the mode pauses. Edit these lists to change it; Qibla and knowledge stay open. */
 export const PAUSES = {
-  routes: ['salah', 'times', 'quran', 'duas', 'dua'], // stay visible in the menus with a lock, and open a page that says how to turn the mode off
-  widgets: ['next', 'today', 'week', 'quran', 'dua'],
-  metrics: ['prayer', 'quran'],
+  routes: ['salah', 'times', 'quran', 'duas', 'dua', 'dhikr'], // stay visible in the menus with a lock, and open a page that says how to turn the mode off
+  widgets: ['next', 'today', 'week', 'quran', 'dua', 'dhikr'],
+  metrics: ['prayer', 'quran', 'dhikr'],
   fasting: true,          // fast logging in Ramadan
   prayerReminders: true,  // prayer, suhoor and iftar reminders
 };

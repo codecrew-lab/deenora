@@ -21,7 +21,7 @@ export async function planFor(k) {
     if (!it.on || !it.time || !it.days.includes(dow)) continue;
     const title = it.label || t('rem.' + it.id), body = it.label ? '' : t('rem.' + it.id + '.body');
     const route = it.route || { morning: 'dhikr', evening: 'dhikr', dua: 'duas' }[it.id] || it.id;
-    if (routePaused(route)) continue; // Quran and dua reminders wait while menstruation mode is on
+    if (routePaused(route)) continue; // Quran, dua and dhikr reminders wait while menstruation mode is on
     const start = toMin(it.time), end = it.every && it.until ? toMin(it.until) : start;
     for (let m = start, n = 0; m <= end && n < 24; m += Math.max(30, it.every || 1440), n++) out.push({ id: `${it.id}@${m}`, min: m, title, body, route });
   }
