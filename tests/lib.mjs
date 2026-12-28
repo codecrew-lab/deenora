@@ -1,5 +1,8 @@
+import fs from 'node:fs';
 import { createRequire } from 'node:module';
-const require = createRequire(process.env.PUPPETEER_FROM || 'C:/Users/97155/Documents/metropolis/package.json');
+// tests/.puppeteer-from (not in git) may hold the path of a package.json beside an installed puppeteer-core
+const LOCAL = new URL('./.puppeteer-from', import.meta.url);
+const require = createRequire(process.env.PUPPETEER_FROM || (fs.existsSync(LOCAL) ? fs.readFileSync(LOCAL, 'utf8').trim() : import.meta.url));
 export const puppeteer = require('puppeteer-core');
 export const BASE = process.env.BASE || 'http://127.0.0.1:5620/';
 export const launch = () => puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: 'new', args: ['--no-first-run', '--disable-extensions'] });

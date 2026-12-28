@@ -3,3 +3,6 @@ node_modules/
 *.log
 .DS_Store
 Thumbs.db
+
+# where puppeteer-core is installed on this computer
+tests/.puppeteer-from
