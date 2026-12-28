@@ -6,6 +6,7 @@ import { getDua } from '../data/duas.js';
 import { todayKey, fmtCountdown } from '../core/time.js';
 import { getSchedule } from '../services/prayer.js';
 import { openOnboarding } from './onboarding.js';
+import { installButton, installSlot } from '../services/install.js';
 
 function arch(x0, x1, top, bottom, spring) {
   const mid = (x0 + x1) / 2;
@@ -64,6 +65,7 @@ export async function render({ go }) {
     h('header', { class: 'l-nav' }, wordmark(),
       h('div', { class: 'links' },
         h('a', { class: 'btn ghost sm hide-sm', href: '#everything', onclick: (e) => { e.preventDefault(); document.getElementById('everything')?.scrollIntoView({ behavior: 'smooth' }); } }, t('landing.discover')),
+        installSlot(() => installButton('btn primary sm')),
         h('button', { class: 'btn sm', onclick: enter }, state.onboarded ? t('landing.open') : t('landing.enter')))),
     h('section', { class: 'hero' },
       h('div', { class: 'hero-copy' },
@@ -72,7 +74,7 @@ export async function render({ go }) {
         h('p', { class: 'lede rise', style: { '--i': 2 } }, t('landing.lede')),
         h('div', { class: 'ctas rise', style: { '--i': 3 } },
           h('button', { class: 'btn primary lg', onclick: enter }, t('landing.explore'), icon('arrowR', 'sm flip-rtl')),
-          h('button', { class: 'btn lg', onclick: () => document.getElementById('everything')?.scrollIntoView({ behavior: 'smooth' }) }, t('landing.discover'))),
+          installSlot(() => installButton('btn lg'))),
         h('div', { class: 'assure rise', style: { '--i': 4 } },
           ['landing.a1', 'landing.a2', 'landing.a3'].map((k) => h('span', {}, icon('check'), t(k))))),
       h('div', { class: 'hero-art' }, heroArt(), nextCard,

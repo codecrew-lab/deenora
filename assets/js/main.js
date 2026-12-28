@@ -6,6 +6,8 @@ import { installRipple, toast } from './core/ui.js';
 import { PRIMARY, GROUPS as ALL_GROUPS, sectionOf } from './core/nav.js';
 import { routePaused } from './core/pause.js';
 import { askReading, pending } from './services/readsession.js';
+import { pushReady } from './services/push.js';
+import { installed, postponed, later, onInstall, installButton, installSlot } from './services/install.js';
 
 // Paused modules leave the navigation; opening one directly shows a short message.
 const GROUPS = new Proxy(ALL_GROUPS, { get: (g, k) => (Array.isArray(g[k]) ? g[k].filter((i) => !routePaused(i.id)) : g[k]) });
@@ -123,6 +125,7 @@ function renderChrome(route) {
     })),
     ...Object.keys(GROUPS).filter((g) => g === section).map((g) => h('div', { class: 'nav-group' }, h('p', { class: 'eyebrow' }, t('nav.' + g)), GROUPS[g].map((i) => navLink(i.id, i.icon, route)))),
     h('div', { class: 'sidebar-foot' },
+      installSlot(() => h('div', { class: 'inst-side' }, h('b', {}, t('inst.title')), h('p', {}, t('inst.short')), installButton('btn primary'))),
       navLink('reminders', 'bell', route),
       navLink('settings', 'settings', route),
       h('p', { class: 'free-note' }, t('brand.freeNote'))),
@@ -136,8 +139,23 @@ function renderChrome(route) {
       h('a', { class: 'btn icon ghost', href: '#/reminders', 'aria-label': t('nav.reminders') }, icon('bell')),
       h('a', { class: 'btn icon ghost', href: '#/settings', 'aria-label': t('nav.settings') }, icon('settings'))));
 
+  drawStrip(route);
+
   const bottom = $('#bottom-nav');
   clear(bottom).append(...PRIMARY.map((p) => h('a', { href: '#/' + p.route, 'aria-current': (p.route === route || section === p.route) ? 'page' : null }, icon(p.icon), h('span', {}, t('nav.' + p.id)))));
+}
+
+/** One slim line above the page: install first, then reminders. Each can be put away for a week. */
+let stripRoute = 'home';
+function drawStrip(route) {
+  if (typeof route === 'string') stripRoute = route;
+  const line = (ic, title, text, btn, away, cls) => h('div', { class: 'strip ' + cls }, icon(ic), h('div', { class: 'grow' }, h('b', {}, title), h('small', {}, text)), btn, h('button', { class: 'btn icon ghost sm', 'aria-label': t('inst.later'), onclick: away }, icon('x', 'sm')));
+  const askBell = stripRoute === 'home' && 'Notification' in window && Notification.permission === 'default' && Date.now() - (+localStorage.getItem('deenora:bellLater') || 0) > 7 * 864e5;
+  const showInstall = stripRoute !== 'settings' && !installed() && !postponed();
+  $('#strip').replaceChildren(...[
+    showInstall && line('download', t('inst.title'), t('inst.short'), installButton('btn primary sm'), later, 'phone'),
+    askBell && line('bell', t('rem.stripTitle'), t(pushReady() ? 'rem.stripText' : 'rem.stripOpen'), h('a', { class: 'btn primary sm', href: '#/reminders' }, t('rem.stripBtn')), () => { localStorage.setItem('deenora:bellLater', Date.now()); drawStrip(); }, showInstall ? 'desk' : ''),
+  ].filter(Boolean));
 }
 
 function applyTheme() {
@@ -165,12 +183,14 @@ async function boot() {
   });
   window.addEventListener('online', () => toast(t('common.backOnline')));
   window.addEventListener('offline', () => toast(t('common.offline')));
+  onInstall(drawStrip);
   await render();
   // A visit that ended by closing the app is asked about now
   if (current.route !== 'quran' && current.route !== 'welcome' && pending()) askReading();
   // Non-critical services after first paint
   setTimeout(async () => {
     (await import('./services/notify.js')).startReminderEngine();
+    (await import('./services/push.js')).startPush();
     (await import('./services/sync.js')).initSync();
     (await import('./services/hijrilive.js')).startHijriLive();
   }, 600);

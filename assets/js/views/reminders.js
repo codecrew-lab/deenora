@@ -7,11 +7,24 @@ import { pageHead, cardTitle, live, switchEl, formModal, dowName, removeWithUndo
 import { paused } from '../core/pause.js';
 import { pausedNote } from './paused.js';
 import { permission, askPermission, planFor } from '../services/notify.js';
+import { toast } from '../core/ui.js';
+import { pushReady, pushSupported, pushOn, pushLive, enablePush, disablePush, testPush, onPush } from '../services/push.js';
+import { isIOS, installed, installButton } from '../services/install.js';
 
 export async function render() {
-  const refresh = () => { list.refresh(); drawPlan(); };
-  const turnOn = async () => { if (permission() === 'default') await askPermission(); perm.refresh(); };
-  const perm = live(() => { const p = permission(); return p === 'granted' ? notice(t('rem.granted')) : p === 'default' ? h('div', { class: 'notice' }, icon('bell'), h('div', { style: { flex: 1 } }, t('rem.default')), h('button', { class: 'btn sm primary', onclick: turnOn }, t('rem.allow'))) : notice(t('rem.' + p), 'warn'); });
+  const refresh = () => { list.refresh(); drawPlan(); perm.refresh(); };
+  const turnOn = async () => { if (!pushReady()) { if (permission() === 'default') await askPermission(); if (perm.isConnected) perm.refresh(); return; } if (pushSupported() && !pushOn() && permission() !== 'denied') await enable(); };
+  const enable = async () => { const r = await enablePush(); if (r === 'failed') toast(t('rem.pushFail')); if (perm.isConnected) perm.refresh(); };
+  const anyOn = () => state.reminders.prayer || state.reminders.ramadan || state.reminders.items.some((x) => x.on);
+  const perm = live(() => {
+    const row = (text, ...btns) => [h('div', { class: 'push-row' }, icon('bell'), h('div', { class: 'grow' }, h('h2', {}, t('rem.pushTitle')), h('p', { class: 'muted' }, text)), h('div', { class: 'hstack' }, btns)), pushReady() && h('p', { class: 'faint push-note' }, t('rem.pushPrivate'), ' ', t('rem.pushDays'))];
+    if (!pushReady()) { const p = permission(); return p === 'default' ? row(t('rem.openOff'), h('button', { class: 'btn primary', onclick: turnOn }, t('rem.pushBtn'))) : row(t(p === 'granted' ? 'rem.openOn' : 'rem.' + p)); }
+    if (!pushSupported()) return isIOS && !installed() ? row(t('rem.pushIOS'), installButton()) : row(t('rem.unsupported'));
+    if (permission() === 'denied') return row(t('rem.denied'));
+    if (!pushOn()) return row(t('rem.pushOff'), h('button', { class: 'btn primary', onclick: enable }, t('rem.pushBtn')));
+    return row([t(pushLive() ? 'rem.pushOn' : 'rem.pushWait'), !anyOn() && h('b', {}, ' ' + t('rem.pushNone'))], h('button', { class: 'btn', onclick: async () => toast(t((await testPush()) ? 'rem.pushTesting' : 'rem.pushFail'), { ms: 8000 }) }, t('rem.pushTest')), h('button', { class: 'btn ghost', onclick: async () => { await disablePush(); perm.refresh(); } }, t('rem.pushStop')));
+  }, 'section', { class: 'card rose push-card' });
+  const off = onPush(() => perm.refresh());
   const edit = async (it) => {
     const v = await formModal({ title: it ? it.label || t('rem.' + it.id) : t('rem.new'), fields: [...(!it || it.label ? [{ k: 'label', label: t('common.name'), value: it?.label, required: true }, { k: 'cat', label: t('common.category'), type: 'select', value: it?.cat || 'growth', options: ['spiritual', 'wellness', 'growth'].map((c) => ({ value: c, label: t('nav.' + c) })) }] : []), { k: 'time', label: t('common.time'), type: 'time', value: it?.time || '09:00', required: true }, { k: 'days', label: t('habit.days'), type: 'days', value: it?.days || [0, 1, 2, 3, 4, 5, 6] }, { k: 'every', label: t('rem.every'), type: 'number', min: 30, max: 720, step: 15, value: it?.every, hint: t('rem.everyHint') }, { k: 'until', label: t('rem.until'), type: 'time', value: it?.until }],
       validate: (x) => (!x.days.length ? t('habit.pickDay') : x.every && !x.until ? t('rem.needUntil') : x.every && x.until <= x.time ? t('rem.badUntil') : null), onDelete: it?.label && (() => removeWithUndo((s) => s.reminders.items, it.id, refresh)) });
@@ -25,5 +38,5 @@ export async function render() {
   const planBox = h('section', { class: 'card' });
   const drawPlan = async () => { const p = await planFor(todayKey()); planBox.replaceChildren(cardTitle(t('rem.today'), h('span', { class: 'badge' }, num(p.length))), ...(p.length ? p.map((x) => h('div', { class: 'tl-item', style: { marginBottom: '6px' } }, h('time', {}, fmtHM(`${pad(Math.floor(x.min / 60))}:${pad(x.min % 60)}`)), h('span', { class: 'grow' }, x.title))) : [h('p', { class: 'muted' }, t('rem.nonePlanned'))]), h('p', { class: 'faint', style: { fontSize: '0.78rem', marginTop: '10px' } }, t('rem.tz', { z: activeTZ() }))); };
   drawPlan();
-  return h('div', { class: 'page' }, pageHead(t('nav.reminders'), t('rem.sub'), h('button', { class: 'btn', onclick: () => { update((s) => { s.reminders.prayer = s.reminders.ramadan = false; s.reminders.items.forEach((x) => { x.on = false; }); }); refresh(); } }, t('rem.allOff')), h('button', { class: 'btn primary', onclick: () => edit() }, icon('plus', 'sm'), t('rem.new'))), h('div', { class: 'stack' }, perm, notice(t('rem.honest')), planBox, list));
+  return { destroy: off, el: h('div', { class: 'page' }, pageHead(t('nav.reminders'), t('rem.sub'), h('button', { class: 'btn', onclick: () => { update((s) => { s.reminders.prayer = s.reminders.ramadan = false; s.reminders.items.forEach((x) => { x.on = false; }); }); refresh(); } }, t('rem.allOff')), h('button', { class: 'btn primary', onclick: () => edit() }, icon('plus', 'sm'), t('rem.new'))), h('div', { class: 'stack' }, perm, planBox, list, notice(t('rem.honest')))) };
 }

@@ -1,5 +1,5 @@
-// Reminders. DEENORA has no push server, so reminders appear only while it is open in a tab or as an
-// installed app that is still running. The reminders page says this plainly.
+// Reminders: the plan for a day, and the messages shown while DEENORA is open.
+// Delivery while it is closed is in push.js.
 import { state, PRAYERS } from '../core/store.js';
 import { t } from '../core/i18n.js';
 import { toast } from '../core/ui.js';
@@ -39,7 +39,7 @@ export async function planFor(k) {
 
 async function show(r) {
   toast(`${r.title}${r.body ? ' — ' + r.body : ''}`, { ms: 8000 });
-  if (permission() !== 'granted') return;
+  if (permission() !== 'granted' || (await import('./push.js')).pushLive()) return; // push delivers it
   const opt = { body: r.body, icon: 'assets/img/icon-192.png', tag: 'deenora-' + r.id, data: { route: r.route } };
   try { const reg = await navigator.serviceWorker?.getRegistration(); if (reg?.active) await reg.showNotification(r.title, opt); else new Notification(r.title, opt); } catch { /* the in-app message was shown */ }
 }

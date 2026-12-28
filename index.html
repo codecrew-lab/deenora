@@ -17,6 +17,8 @@
   <link rel="stylesheet" href="assets/css/components.css">
   <link rel="stylesheet" href="assets/css/views.css">
   <script>
+    // The install offer can arrive before the app has loaded
+    addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__install = e; });
     // Apply theme before first paint to avoid a flash
     try { var s = JSON.parse(localStorage.getItem('deenora:v1') || '{}'); if (s.prefs && s.prefs.theme === 'pearl') document.documentElement.dataset.theme = 'pearl'; if (s.prefs && s.prefs.arabicScale) document.documentElement.style.setProperty('--arabic-scale', s.prefs.arabicScale); } catch (e) {}
   </script>
@@ -38,6 +40,7 @@
     <aside class="sidebar" id="sidebar" aria-label="Main navigation"></aside>
     <div class="main-col">
       <header class="topbar" id="topbar"></header>
+      <div id="strip"></div>
       <main class="main" id="main" tabindex="-1"></main>
     </div>
   </div>
