@@ -5,7 +5,7 @@ import { t } from '../core/i18n.js';
 import { toast } from '../core/ui.js';
 import { zoned, todayKey, weekday, hijri } from '../core/time.js';
 import { getDay } from './prayer.js';
-import { paused, PAUSES } from '../core/pause.js';
+import { paused, routePaused, PAUSES } from '../core/pause.js';
 import { habitDue } from './metrics.js';
 
 const FK = 'deenora:fired';
@@ -21,6 +21,7 @@ export async function planFor(k) {
     if (!it.on || !it.time || !it.days.includes(dow)) continue;
     const title = it.label || t('rem.' + it.id), body = it.label ? '' : t('rem.' + it.id + '.body');
     const route = it.route || { morning: 'dhikr', evening: 'dhikr', dua: 'duas' }[it.id] || it.id;
+    if (routePaused(route)) continue; // Quran and dua reminders wait while menstruation mode is on
     const start = toMin(it.time), end = it.every && it.until ? toMin(it.until) : start;
     for (let m = start, n = 0; m <= end && n < 24; m += Math.max(30, it.every || 1440), n++) out.push({ id: `${it.id}@${m}`, min: m, title, body, route });
   }
@@ -60,4 +61,9 @@ export async function check() {
   for (const x of plan) if (x.min <= now && now - x.min <= 3 && !fired.ids.includes(x.id)) { fired.ids.push(x.id); show(x); }
   localStorage.setItem(FK, JSON.stringify(fired));
 }
-export function startReminderEngine() { check(); setInterval(check, 30000); }
+/** Looks right as each minute begins, so a reminder shows on time rather than at the next half-minute look */
+export function startReminderEngine() {
+  const next = () => setTimeout(() => { next(); check(); }, 60000 - (Date.now() % 60000) + 40);
+  check(); next();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+}

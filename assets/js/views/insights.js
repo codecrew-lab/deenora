@@ -6,6 +6,7 @@ import { todayKey, weekday, parseKey, addDays } from '../core/time.js';
 import { pageHead, cardTitle, segmented, barChart, lineChart, lastDays, dowName, stat } from '../core/widgets.js';
 import { notice } from '../core/ui.js';
 import { paused, PAUSES } from '../core/pause.js';
+import { pausedNote } from './paused.js';
 import * as M from '../services/metrics.js';
 
 export async function render() {
@@ -23,7 +24,7 @@ export async function render() {
     const days = n === 1 ? [todayKey()] : lastDays(n), prev = lastDays(n, addDays(todayKey(), -n));
     for (const [a, defs] of Object.entries(DEF)) {
       if (area !== 'all' && area !== a) continue;
-      box.append(h('section', {}, h('h2', { class: 'eyebrow', style: { margin: '12px 0' } }, t('area.' + a)), h('div', { class: 'grid g2' }, defs.filter(([id]) => !paused() || !PAUSES.metrics.includes(id)).map(([id, f, fmt = (v) => num(+v.toFixed(1)), type]) => {
+      box.append(h('section', {}, h('h2', { class: 'eyebrow', style: { margin: '12px 0' } }, t('area.' + a)), paused() && defs.some(([id]) => PAUSES.metrics.includes(id)) && h('div', { style: { marginBottom: '14px' } }, pausedNote()), h('div', { class: 'grid g2' }, defs.filter(([id]) => !paused() || !PAUSES.metrics.includes(id)).map(([id, f, fmt = (v) => num(+v.toFixed(1)), type]) => {
         const vals = days.map(f), rec = vals.filter((v) => v != null), mean = M.avg(vals), before = M.avg(prev.map(f)), isAvg = id === 'sleep' || id === 'mood';
         const label = t('metric.' + id);
         const month = (k) => num(parseKey(k).d);

@@ -3,6 +3,7 @@
 // reminder stay on this device and sw.js looks them up when the signal arrives.
 import { SUPABASE_URL, SUPABASE_KEY, PUSH_KEY } from './config.js';
 import { subscribe } from '../core/store.js';
+import { t } from '../core/i18n.js';
 import { todayKey, addDays, parseKey, wallToInstant } from '../core/time.js';
 import { planFor, askPermission, permission } from './notify.js';
 
@@ -75,7 +76,12 @@ export async function disablePush() {
   try { const reg = await navigator.serviceWorker.getRegistration(), s = await reg?.pushManager.getSubscription(); if (s) { await s.unsubscribe(); await rpc('push_remove', { p_endpoint: s.endpoint }); } } catch { /* an ended subscription is also removed by the server */ }
   try { await caches.delete('deenora-plan'); } catch { /* nothing saved */ }
 }
-export async function testPush() { testAt = (Math.floor(Date.now() / 60000) + 1) * 60000; if (testAt - Date.now() < 8000) testAt += 60000; if (running) await running; return syncPush(true); }
+/** One notification straight away from this device, then one through the server to prove the closed-app route */
+export async function testPush() {
+  try { await (await navigator.serviceWorker.ready).showNotification(t('rem.testNow'), { body: t('rem.testNowBody'), icon: 'assets/img/icon-192.png', badge: 'assets/img/badge-96.png', tag: 'deenora-test', data: { route: 'reminders' } }); } catch { /* the second one still comes */ }
+  testAt = (Math.floor(Date.now() / 60000) + 1) * 60000; if (testAt - Date.now() < 8000) testAt += 60000; if (running) await running;
+  return syncPush(true);
+}
 export function startPush() {
   subscribe(() => later()); window.addEventListener('online', () => later(800));
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') later(800); });

@@ -519,3 +519,9 @@ body.reading .book-nav { margin: 0 auto; padding: 12px 0; } body.reading .book-p
 .float-card .ar { font-size: 1.25rem; line-height: 1.8; text-align: right; } .fc-en { font-size: 0.82rem; line-height: 1.45; color: var(--text-2); margin: 4px 0 6px; }
 .reader .tr { font-size: 0.93rem; line-height: 1.65; }
 .chip-n { margin-inline-start: 6px; opacity: 0.7; }
+
+/* ===== MENSTRUATION MODE ===== disabled places stay visible, with a lock and the way back */
+.lock { display: inline-flex; margin-inline-start: 6px; color: var(--champagne); } .nav-link .lock { margin-inline-start: auto; } .lock svg { width: 14px; height: 14px; }
+.hub-card.locked { border-style: dashed; } .hub-card.locked .ic, .hub-card.locked .live { color: var(--champagne); }
+.paused-card .empty { gap: 12px; } .paused-card .btn .icon-svg { width: 16px; height: 16px; color: inherit; opacity: 1; } .paused-card h1, .paused-card h2 { font-family: var(--font-display); font-weight: 400; font-size: 1.6rem; } .paused-card .empty .btn { margin: 6px auto; }
+.paused-note a { white-space: nowrap; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }

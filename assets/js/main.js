@@ -4,13 +4,14 @@ import { state, update, subscribe } from './core/store.js';
 import { setLang, t } from './core/i18n.js';
 import { installRipple, toast } from './core/ui.js';
 import { PRIMARY, GROUPS as ALL_GROUPS, sectionOf } from './core/nav.js';
-import { routePaused } from './core/pause.js';
+import { paused, routePaused } from './core/pause.js';
 import { askReading, pending } from './services/readsession.js';
 import { pushReady } from './services/push.js';
 import { installed, postponed, later, onInstall, installButton, installSlot } from './services/install.js';
 
 // Paused modules leave the navigation; opening one directly shows a short message.
-const GROUPS = new Proxy(ALL_GROUPS, { get: (g, k) => (Array.isArray(g[k]) ? g[k].filter((i) => !routePaused(i.id)) : g[k]) });
+const GROUPS = ALL_GROUPS;
+const lock = (id) => routePaused(id) && h('span', { class: 'lock', title: t('pause.locked') }, icon('lock', 'sm'), h('span', { class: 'sr-only' }, t('pause.locked')));
 
 const VIEWS = {
   welcome: () => import('./views/landing.js'),
@@ -64,7 +65,7 @@ async function render() {
   if (!route) { route = state.onboarded ? 'home' : 'welcome'; history.replaceState(null, '', '#/' + route); }
   if (!VIEWS[route] || route === 'paused') route = 'home';
   // Leaving the Quran: ask how much was read while the page is still open, then continue
-  if (current.route === 'quran' && route !== 'quran' && pending()) { await askReading(); return render(); }
+  if (current.route === 'quran' && route !== 'quran' && !paused() && pending()) { await askReading(); return render(); }
 
   current.destroy?.();
   current = { route, destroy: null };
@@ -109,12 +110,12 @@ async function render() {
 function subNav(section, route) {
   return h('nav', { class: 'subnav', 'aria-label': t('nav.' + section) },
     h('a', { href: '#/' + section, class: 'chip' }, icon('chevL', 'sm flip-rtl'), t('nav.' + section)),
-    GROUPS[section].map((i) => h('a', { href: '#/' + i.id, class: 'chip' + (i.id === route ? ' on' : ''), 'aria-current': i.id === route ? 'page' : null }, t('nav.' + i.id))));
+    GROUPS[section].map((i) => h('a', { href: '#/' + i.id, class: 'chip' + (i.id === route ? ' on' : ''), 'aria-current': i.id === route ? 'page' : null }, t('nav.' + i.id), lock(i.id))));
 }
 
 function navLink(id, ic, activeRoute) {
   const on = id === activeRoute || sectionOf(activeRoute) === id;
-  return h('a', { class: 'nav-link', href: '#/' + id, 'aria-current': on ? 'page' : null }, icon(ic), h('span', {}, t('nav.' + id)));
+  return h('a', { class: 'nav-link', href: '#/' + id, 'aria-current': on ? 'page' : null }, icon(ic), h('span', {}, t('nav.' + id)), lock(id));
 }
 
 function renderChrome(route) {
@@ -190,7 +191,7 @@ async function boot() {
   onInstall(drawStrip);
   await render();
   // A visit that ended by closing the app is asked about now
-  if (current.route !== 'quran' && current.route !== 'welcome' && pending()) askReading();
+  if (current.route !== 'quran' && current.route !== 'welcome' && !paused() && pending()) askReading();
   // Non-critical services after first paint
   setTimeout(async () => {
     (await import('./services/notify.js')).startReminderEngine();

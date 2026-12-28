@@ -8,6 +8,8 @@ import { pageHead, cardTitle, live, formModal, barChart, lastDays, dowName, swit
 import { ADHKAR, ADHKAR_SETS } from '../data/adhkar.js';
 import { getDua } from '../data/duas.js';
 import { duaRow } from './duaarabic.js';
+import { paused } from '../core/pause.js';
+import { pausedNote } from './paused.js';
 import { barLine } from '../core/dom.js';
 import { dhikrOn } from '../services/metrics.js';
 
@@ -71,5 +73,5 @@ export async function render() {
     h('section', { class: 'card' }, ['sound', 'haptics'].map((k) => h('div', { class: 'set-row' }, h('div', { class: 'grow' }, t('set.' + k), k === 'haptics' && !navigator.vibrate && h('div', { class: 'sub' }, t('set.noHaptics'))), switchEl(state.prefs[k], t('set.' + k), (on) => { update((s) => { s.prefs[k] = on; }); if (on) (k === 'sound' ? tick() : haptic(20)); })))),
     h('section', { class: 'card' }, cardTitle(t('dhikr.history')), state.dhikr.history.length ? h('div', { class: 'rows' }, state.dhikr.history.slice(0, 8).map((x) => h('div', { class: 'row' }, h('span', { class: 'grow' }, x.name, ((a) => a?.ar && h('p', { class: 'ar dua-ar line', lang: 'ar', dir: 'rtl' }, a.ar))(all().find((y) => y.id === x.d))), h('b', { class: 'num' }, num(x.n)), h('small', { class: 'faint' }, fmtDate(x.day, { day: 'numeric', month: 'short' }))))) : h('p', { class: 'muted' }, t('dhikr.noHistory')))]; }, 'div', { class: 'stack' });
   return { el: h('div', { class: 'page' }, pageHead(t('nav.dhikr'), t('dhikr.sub'), h('button', { class: 'btn', onclick: () => customForm() }, icon('plus', 'sm'), t('dhikr.addCustom'))), h('div', { class: 'grid g2' }, counter, side),
-    h('h2', { class: 'eyebrow', style: { margin: '28px 0 12px' } }, t('dhikr.sets')), h('div', { class: 'grid g2' }, Object.entries(ADHKAR_SETS).map(([k, ids]) => h('details', { class: 'card' }, h('summary', { class: 'hstack between' }, h('b', {}, t('set2.' + k)), h('span', { class: 'badge' }, num(ids.length))), h('div', { class: 'rows', style: { marginTop: '10px' } }, ids.map(getDua).map((d) => duaRow(d, d.rep && h('span', { class: 'badge' }, `×${num(d.rep)}`)))))))), destroy: () => { clearTimeout(idle); if (focus) closeFocus(); } };
+    h('h2', { class: 'eyebrow', style: { margin: '28px 0 12px' } }, t('dhikr.sets')), paused() ? pausedNote() : h('div', { class: 'grid g2' }, Object.entries(ADHKAR_SETS).map(([k, ids]) => h('details', { class: 'card' }, h('summary', { class: 'hstack between' }, h('b', {}, t('set2.' + k)), h('span', { class: 'badge' }, num(ids.length))), h('div', { class: 'rows', style: { marginTop: '10px' } }, ids.map(getDua).map((d) => duaRow(d, d.rep && h('span', { class: 'badge' }, `×${num(d.rep)}`)))))))), destroy: () => { clearTimeout(idle); if (focus) closeFocus(); } };
 }

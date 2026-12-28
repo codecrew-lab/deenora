@@ -31,5 +31,5 @@ function liveText(id) {
 export async function render({ route }) {
   return h('div', { class: 'page' },
     h('div', { class: 'page-head' }, h('div', {}, h('h1', {}, t('nav.' + route)), h('p', {}, t('hub.' + route)))),
-    h('div', { class: 'hub-grid' }, GROUPS[route].filter((i) => !routePaused(i.id)).map((i) => { const live = liveText(i.id); return h('a', { class: 'card interactive hub-card', href: '#/' + i.id }, h('span', { class: 'ic' }, icon(i.icon)), h('span', { class: 'tx' }, h('h3', {}, t('nav.' + i.id)), live ? h('span', { class: 'live' }, live) : h('p', {}, t('desc.' + i.id)))); })));
+    h('div', { class: 'hub-grid' }, GROUPS[route].map((i) => { const off = routePaused(i.id), live = off ? t('pause.short') : liveText(i.id); return h('a', { class: 'card interactive hub-card' + (off ? ' locked' : ''), href: '#/' + i.id }, h('span', { class: 'ic' }, icon(off ? 'lock' : i.icon)), h('span', { class: 'tx' }, h('h3', {}, t('nav.' + i.id)), live ? h('span', { class: 'live' }, live) : h('p', {}, t('desc.' + i.id)))); })));
 }

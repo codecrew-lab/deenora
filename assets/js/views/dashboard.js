@@ -18,7 +18,8 @@ import { saveButton, typeBadge } from './duas.js';
 import { duaArabic } from './duaarabic.js';
 import { dailyDua } from '../data/duas.js';
 import { brandMark } from '../core/dom.js';
-import { widgetPaused } from '../core/pause.js';
+import { widgetPaused, paused } from '../core/pause.js';
+import { pausedCard } from './paused.js';
 
 export const metric = (label, value, p, href) => h('a', { class: 'metric', href, style: { color: 'inherit', textDecoration: 'none' } }, h('div', { class: 'grow' }, h('div', {}, h('span', {}, label), h('span', { class: 'num' }, value)), barLine(p)));
 /** Tap cycles untracked → prayed; tapping a recorded prayer opens the full tracker. */
@@ -48,7 +49,7 @@ export async function render() {
   let this_;
   const build = (id) => { const el = C[id](); if (id === 'today') this_ = el; return el; };
   const grid = h('div', { class: 'dash' });
-  rerender = () => { timers.splice(0).forEach(clearInterval); grid.replaceChildren(...P.dashboard.filter((x) => !P.hidden.includes(x) && !widgetPaused(x)).map(build)); };
+  rerender = () => { timers.splice(0).forEach(clearInterval); const show = P.dashboard.filter((x) => !P.hidden.includes(x)); grid.replaceChildren(...(paused() && show.some(widgetPaused) ? [pausedCard()] : []), ...show.filter((x) => !widgetPaused(x)).map(build)); };
   rerender();
   const customise = () => { const ul = live(() => P.dashboard.map((id, i) => {
     if (widgetPaused(id)) return null; const mv = (d) => { update((s) => { const a = s.prefs.dashboard; a.splice(i + d, 0, a.splice(i, 1)[0]); }); ul.refresh(); rerender(); }; const name = t('sec.' + id); return h('li', {}, h('span', { class: 'grow' }, name), h('button', { class: 'btn icon ghost sm', disabled: i === 0, 'aria-label': `${t('common.up')}: ${name}`, onclick: () => mv(-1) }, icon('up', 'sm')), h('button', { class: 'btn icon ghost sm', disabled: i === P.dashboard.length - 1, 'aria-label': `${t('common.down')}: ${name}`, onclick: () => mv(1) }, icon('down', 'sm')), switchEl(!P.hidden.includes(id), name, (on) => { update((s) => { s.prefs.hidden = s.prefs.hidden.filter((x) => x !== id); if (!on) s.prefs.hidden.push(id); }); rerender(); })); }), 'ul', { class: 'sortable' }); modal({ title: t('dash.customise'), body: ul }); };

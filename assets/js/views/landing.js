@@ -51,7 +51,7 @@ export async function render({ go }) {
 
   const nextCard = h('div', { class: 'float-card fc1' }, h('p', { class: 'eyebrow' }, t('dash.next')), h('div', { class: 'fc-big' }, t('landing.pickCity')), h('p', { class: 'faint', style: { fontSize: '0.75rem' } }, t('landing.pickCityHint')));
   let timer = null;
-  if (state.location) {
+  if (state.location && !state.prefs.pauseWorship) {
     getSchedule().then((s) => {
       if (!s.next) return;
       const count = h('p', { class: 'num', style: { fontSize: '1rem', color: 'var(--blush)' } });
@@ -77,8 +77,8 @@ export async function render({ go }) {
           installSlot(() => installButton('btn lg'))),
         h('div', { class: 'assure rise', style: { '--i': 4 } },
           ['landing.a1', 'landing.a2', 'landing.a3'].map((k) => h('span', {}, icon('check'), t(k))))),
-      h('div', { class: 'hero-art' }, heroArt(), nextCard,
-        h('div', { class: 'float-card fc2' }, h('p', { class: 'eyebrow' }, t('landing.duaFrom')), h('p', { class: 'ar', lang: 'ar', dir: 'rtl' }, heroDua.ar), h('p', { class: 'fc-en' }, heroDua.en), h('p', { class: 'faint', style: { fontSize: '0.72rem' } }, heroDua.src)),
+      h('div', { class: 'hero-art' }, heroArt(), !state.prefs.pauseWorship && nextCard,
+        !state.prefs.pauseWorship && h('div', { class: 'float-card fc2' }, h('p', { class: 'eyebrow' }, t('landing.duaFrom')), h('p', { class: 'ar', lang: 'ar', dir: 'rtl' }, heroDua.ar), h('p', { class: 'fc-en' }, heroDua.en), h('p', { class: 'faint', style: { fontSize: '0.72rem' } }, heroDua.src)),
         !state.prefs.pauseWorship && h('div', { class: 'float-card fc3' }, h('p', { class: 'eyebrow' }, t('dash.todayPrayers')), h('div', { class: 'fc-big' }, `${doneCount} / 5`), h('div', { class: 'fc-dots' }, PRAYERS.map((p) => h('i', { class: today[p] ? 'on' : '' })))))),
 
     h('section', { class: 'l-section', id: 'everything' },
