@@ -451,9 +451,9 @@ mark { background: rgba(233, 169, 192, 0.3); color: inherit; border-radius: 3px;
 .inst-side .btn { width: 100%; margin-top: 4px; }
 .strip { display: flex; align-items: center; gap: 10px; margin: 10px var(--s-4) 0; padding: 10px 8px 10px 14px; border-radius: var(--r-md); border: 1px solid var(--glass-border-strong); background: var(--glass-bg-2, var(--glass-bg)); }
 .strip > .icon-svg { color: var(--rose); flex: none; }
-.strip .grow { min-width: 0; line-height: 1.3; } .strip b { display: block; font-size: 0.92rem; } .strip small { color: var(--text-2); font-size: 0.78rem; }
+.strip .grow { flex: 1; min-width: 0; line-height: 1.3; } .strip b { display: block; font-size: 0.92rem; } .strip small { color: var(--text-2); font-size: 0.78rem; }
 .strip .btn { flex: none; } .strip .btn.primary { --h: 40px; }
-@media (min-width: 901px) { .strip { max-width: 1100px; margin: 18px auto 0; width: calc(100% - 64px); } .strip.phone { display: none; } }
+@media (min-width: 901px) { #strip { padding: 0 clamp(16px, 3.4vw, 48px); } .strip { max-width: var(--content-max); margin: var(--s-6) auto 0; } .strip.phone { display: none; } }
 @media (max-width: 900px) { .strip.desk { display: none; } }
 .inst-steps { list-style: none; counter-reset: s; display: grid; gap: 12px; padding: 0; }
 .inst-steps li { counter-increment: s; display: flex; gap: 12px; align-items: flex-start; }
@@ -464,3 +464,13 @@ mark { background: rgba(233, 169, 192, 0.3); color: inherit; border-radius: 3px;
 .push-note { font-size: 0.78rem; margin-top: 14px; }
 @media (max-width: 640px) { .inst-card, .push-row { flex-wrap: wrap; } .inst-card .grow, .push-row .grow { flex: 1 1 60%; } .inst-card > .btn, .push-row > .hstack { width: 100%; } .push-row > .hstack .btn { flex: 1; } }
 @media (max-width: 640px) { .l-nav .links .inst-slot + .btn { display: none; } }
+
+/* ===== HOME ===== Every card: title at the top, its action along the bottom edge */
+.dash > .card { display: flex; flex-direction: column; }
+.dash .home-foot { margin-top: auto; padding-top: 16px; }
+.dash .home-foot.even { display: flex; gap: 8px; } .dash .home-foot.even .btn { flex: 1; padding-inline: 6px; white-space: nowrap; --h: 44px; }
+.home-hint { font-size: var(--fs-sm); margin-top: 6px; }
+.home-dua h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.3rem; margin-bottom: 8px; } .home-dua h3 a { color: inherit; }
+.greet { flex-wrap: nowrap; } .greet > div { min-width: 0; } .greet h1 { overflow-wrap: anywhere; } .home-custom { flex: none; }
+@media (max-width: 640px) { .greet { align-items: flex-start; } .home-custom { width: var(--h); padding: 0; } .home-custom span { display: none; } .dash .home-foot > a.btn, .dash .home-foot > button.btn:only-child { width: 100%; } }
+.dash > .card > .card-title { min-height: 44px; }

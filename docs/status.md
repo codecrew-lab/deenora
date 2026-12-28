@@ -1,12 +1,13 @@
 # Status
 
 ## Tested in a browser
-- Every screen at 1366 and 360 px wide after the latest changes; 768 px before the install and notification work
+- Every screen at 1366, 768 and 360 px wide; home page order and alignment at 360, 820, 1366 and 1920 px
 - All 6,236 Quran verses match the Tanzil text and quran.com exactly. The app refuses a damaged copy
 - Quran book mode, page starts (604) and juz starts (30), English-only translations, the reading question
 - Prayer times in 14 cities, four months each: order, time zone, Isha after midnight, Arctic days
 - Gender step, menstruation mode, recording, undo, reload, offline opening
 - Live Hijri calendar (Saudi, through AlAdhan), local Ramadan and Eid dates
+- The Wi-Fi phone preview (`HOST=0.0.0.0`, `tests/phone.mjs`): every screen over plain http, app files only
 - Install: Chrome reports no installability errors; browser prompt and written steps
 - Closed-app reminders: a real one delivered to desktop Chrome with DEENORA closed; strangers cannot read or trigger anything (`tests/push.mjs`, `tests/pushsafe.mjs`)
 

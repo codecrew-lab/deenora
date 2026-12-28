@@ -2,6 +2,7 @@
 // assets/quran/quran-uthmani.txt. Its checksum is tested on every load; if a single byte differs, no verse is shown.
 // Translations, surah names and recitation: Al Quran Cloud. Opened parts are kept for offline reading.
 
+import { sha256 } from '../core/sha256.js';
 const API = 'https://api.alquran.cloud/v1';
 const CACHE = 'deenora-quran-v1';
 export const AUDIO_EDITION = 'ar.alafasy';
@@ -62,7 +63,7 @@ export function arabic() {
     const res = await fetch('assets/quran/quran-uthmani.txt');
     if (!res.ok) throw new Error('quran text ' + res.status);
     const buf = await res.arrayBuffer();
-    const sum = [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map((b) => b.toString(16).padStart(2, '0')).join('');
+    const sum = await sha256(buf);
     if (sum !== SHA) throw new Error('quran text failed its check');
     const m = new Map();
     for (const l of new TextDecoder().decode(buf).split('\n')) { const p = l.split('|'); if (p.length === 3) m.set(p[0] + ':' + p[1], p[2]); }

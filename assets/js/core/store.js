@@ -5,7 +5,8 @@ const KEY = 'deenora:v1';
 const listeners = new Set();
 
 export const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
-export const DASHBOARD_SECTIONS = ['next', 'today', 'lifestyle', 'water', 'move', 'sleep', 'mood', 'habits', 'tasks', 'goals', 'quran', 'dhikr', 'dua', 'week', 'quick'];
+export const DASHBOARD_SECTIONS = ['next', 'today', 'quran', 'dua', 'tasks', 'water', 'dhikr', 'week', 'habits', 'goals', 'mood', 'sleep', 'move', 'lifestyle', 'quick'];
+const OLD_ORDER = 'next,today,lifestyle,water,move,sleep,mood,habits,tasks,goals,quran,dhikr,dua,week,quick';
 export const DASHBOARD_DEFAULT_HIDDEN = ['lifestyle', 'move', 'sleep', 'mood', 'habits', 'goals', 'dhikr', 'week', 'quick'] /* a short home page; Customise brings any of these back */;
 
 function defaults() {
@@ -84,6 +85,7 @@ function load() {
     const raw = localStorage.getItem(KEY);
     if (!raw) return defaults();
     const s = merge(defaults(), JSON.parse(raw));
+    if (s.prefs.dashboard.join() === OLD_ORDER) s.prefs.dashboard = [...DASHBOARD_SECTIONS]; // never rearranged by the user: take the better order
     // keep dashboard list complete if new sections ship later
     for (const sec of DASHBOARD_SECTIONS) if (!s.prefs.dashboard.includes(sec)) s.prefs.dashboard.push(sec);
     s.prefs.dashboard = s.prefs.dashboard.filter((x) => DASHBOARD_SECTIONS.includes(x));

@@ -16,6 +16,7 @@ self.PRECACHE = [
  "assets/js/core/i18n.js",
  "assets/js/core/nav.js",
  "assets/js/core/pause.js",
+ "assets/js/core/sha256.js",
  "assets/js/core/store.js",
  "assets/js/core/time.js",
  "assets/js/core/ui.js",
