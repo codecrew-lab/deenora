@@ -2,7 +2,7 @@
 // Each device keeps the last copy it agreed with the server ("base") and does a three-way merge,
 // so entries added on two offline devices are both kept and deletions are respected.
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
-import { state, subscribe, replaceAll, update } from '../core/store.js';
+import { state, subscribe, replaceAll, update, flush } from '../core/store.js';
 
 const SK = 'deenora:session', BK = 'deenora:base', UK = 'deenora:lastuser';
 const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
@@ -97,13 +97,14 @@ export async function syncNow() {
         if (!done?.length) continue; // another device saved first: fetch and merge again
       }
       if (session()?.id !== s.id) return;
-      write(BK, { uid: s.id, data: merged }); write(UK, s.id);
       // Changes made while the request was in flight are merged on top, never overwritten.
       const now = JSON.parse(JSON.stringify(state)), next = merge3(local, now, merged);
       if (!same(next, now)) {
         applying = true; replaceAll(next); applying = false;
         if (!document.querySelector('.overlay, .focus-mode, .reader, .book-page') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) window.DEENORA?.refreshAll();
       }
+      flush(); // this device's own copy is stored before the agreed copy, so a sudden close can never bring a deletion back
+      write(BK, { uid: s.id, data: merged }); write(UK, s.id);
       setStatus('ok'); return;
     }
     throw new Error('busy');

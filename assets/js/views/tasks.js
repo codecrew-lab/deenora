@@ -26,9 +26,9 @@ export function taskRow(x, after) {
 const sorter = (a, b) => (a.due || '9').localeCompare(b.due || '9') || (a.dueTime || '99').localeCompare(b.dueTime || '99') || b.prio - a.prio;
 export async function render() {
   let view = 'today', list = '';
-  const refresh = () => body.refresh();
+  function refresh() { body.refresh(); }
   const input = h('input', { class: 'input', placeholder: t('task.quick'), 'aria-label': t('task.quick'), maxlength: 300 });
-  const quick = h('form', { class: 'hstack', style: { flexWrap: 'nowrap', margin: '16px 0' }, onsubmit: (e) => { e.preventDefault(); const v = input.value.trim(); if (!v) return; addTask({ title: v, due: view === 'upcoming' ? addDays(todayKey(), 1) : view === 'all' ? null : todayKey(), list }); input.value = ''; if (view === 'completed') view = 'today'; refresh(); } }, input, h('button', { class: 'btn primary', type: 'submit' }, icon('plus', 'sm'), t('common.add')));
+  const quick = h('form', { class: 'hstack', style: { flexWrap: 'nowrap', margin: '16px 0' }, onsubmit: (e) => { e.preventDefault(); const v = input.value.trim(); if (!v) { input.focus(); return; } addTask({ title: v, due: view === 'upcoming' ? addDays(todayKey(), 1) : view === 'all' ? null : todayKey(), list }); input.value = ''; if (view === 'completed') view = 'today'; refresh(); } }, input, h('button', { class: 'btn primary', type: 'submit' }, icon('plus', 'sm'), t('common.add')));
   const body = live(() => {
     const k = todayKey(), lists = [...new Set(state.tasks.map((x) => x.list).filter(Boolean))], ts = state.tasks.filter((x) => !list || x.list === list);
     const chips = lists.length ? h('div', { class: 'chips scroll', style: { marginBottom: '12px' } }, ['', ...lists].map((l) => h('button', { class: 'chip', 'aria-pressed': String(l === list), onclick: () => { list = l; refresh(); } }, l || t('task.allLists')))) : null;

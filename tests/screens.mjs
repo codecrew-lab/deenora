@@ -1,9 +1,9 @@
 // Opens every screen at three widths: errors, untranslated keys, unlabelled buttons, sideways overflow.
-import { launch, watch, seed, open, ROUTES } from './lib.mjs';
+import { launch, watch, seed, open, ROUTES, FULL } from './lib.mjs';
 const b = await launch(); let bad = 0; const langs = (process.env.LANGS || 'en').split(','), shots = process.env.SHOTS;
 for (const lang of langs) for (const [w, hh] of [[1366, 850], [768, 1024], [360, 780]].filter(([w]) => !process.env.W || process.env.W.split(',').includes(String(w)))) {
   const p = await b.newPage(); await p.setViewport({ width: w, height: hh, isMobile: w < 900, hasTouch: w < 900 }); const errs = []; watch(p, errs);
-  await seed(p, { prefs: { lang } });
+  await seed(p, { ...(process.env.EMPTY ? {} : FULL), prefs: { lang, hidden: [] } });
   for (const r of ROUTES) {
     errs.length = 0; await open(p, r);
     const i = await p.evaluate(() => { const vis = (e) => e.offsetParent !== null && e.checkVisibility(); const txt = document.body.innerText + '\n' + [...document.querySelectorAll('[aria-label],[placeholder]')].map((e) => (e.ariaLabel || '') + ' ' + (e.placeholder || '')).join(' ');

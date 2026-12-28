@@ -1,6 +1,9 @@
 # Status
 
 ## Tested in a browser
+- Every button on every screen (up to 70 a screen) and every internal link, with records in place (`tests/buttons.mjs`)
+- Text contrast in both themes on phone width (`tests/readable.mjs`)
+- Two-device sync against a stand-in server: offline edits, deletions, counts, sudden close (`tests/sync.mjs`)
 - Every screen at 1366, 768 and 360 px wide; home page order and alignment at 360, 820, 1366 and 1920 px
 - All 6,236 Quran verses match the Tanzil text and quran.com exactly. The app refuses a damaged copy
 - The reading room: nothing but the Quran on screen, tools on tap, held-back reminders (`tests/reader.mjs`)
@@ -16,7 +19,7 @@
 ## Not verified yet: do before public launch
 - The 77 non-Quranic duas and the dhikr list: Arabic wording, hadith numbers and gradings were not checked against the books. A qualified person should review them
 - Knowledge articles: references not checked by a scholar
-- Sign-up and sync against the live database
+- Sign-up with a real email address and sync on the live database (the live service answers and refuses strangers)
 - Push delivery to a real phone, installing on a real phone, and the compass on a real phone
 
 ## Closed-app reminders

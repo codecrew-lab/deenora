@@ -42,7 +42,7 @@
 .btn:active { transform: scale(0.97); }
 .btn[disabled], .btn[aria-disabled="true"] { opacity: 0.45; pointer-events: none; }
 .btn.primary { background: linear-gradient(160deg, #F7D3E0, var(--rose) 55%, #D990AE); color: var(--text-on-rose); border-color: rgba(255, 255, 255, 0.4); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 8px 26px rgba(233, 169, 192, 0.3); }
-:root[data-theme="pearl"] .btn.primary { background: linear-gradient(160deg, #CF7397, var(--rose) 55%, #9A3F64); }
+:root[data-theme="pearl"] .btn.primary { background: linear-gradient(160deg, #B45579, var(--rose) 55%, #873655); }
 .btn.primary:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 10px 34px rgba(233, 169, 192, 0.45); }
 .btn.ghost { background: transparent; border-color: transparent; box-shadow: none; }
 .btn.ghost:hover { background: var(--glass-bg); }

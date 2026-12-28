@@ -23,7 +23,7 @@ async function routineForm(e, after) {
 }
 export async function render() {
   let times = null;
-  const refresh = () => body.refresh();
+  function refresh() { body.refresh(); }
   const edit = (id, fn) => { update((s) => fn(s.routines.find((x) => x.id === id))); refresh(); };
   const itemForm = async (r, it) => { const v = await formModal({ title: t(it ? 'common.edit' : 'routine.addItem'), fields: [{ k: 'text', label: t('routine.activity'), value: it?.text, required: true }, { k: 'min', label: t('ex.min'), type: 'number', min: 0, max: 600, value: it?.min }] }); if (v) edit(r.id, (x) => { if (it) Object.assign(x.items.find((y) => y.id === it.id), v); else x.items.push({ id: uid(), ...v }); }); };
   const body = live(() => { const k = todayKey(); return state.routines.length ? h('div', { class: 'grid g2' }, state.routines.map((r) => {

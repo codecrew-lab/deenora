@@ -27,7 +27,7 @@ export function setPrayer(day, p, s, after) {
 
 export async function render() {
   let day = todayKey(), times = null, range = 7;
-  const refresh = () => { tracker.refresh(); stats.refresh(); cal.redraw(); qada.refresh(); };
+  function refresh() { tracker.refresh(); stats.refresh(); cal.redraw(); qada.refresh(); }
   const loadTimes = async () => { times = null; if (state.location) { try { times = (await getDay(day)).times; } catch { /* shown on the times page */ } } tracker.refresh(); };
 
   const tracker = live(() => [

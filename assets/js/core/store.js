@@ -95,10 +95,11 @@ function load() {
 
 export const state = load();
 
-let saveTimer;
+let saveTimer = 0;
 function persist() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
+    saveTimer = 0;
     try { localStorage.setItem(KEY, JSON.stringify(state)); }
     catch (e) { console.warn('DEENORA: could not save', e); }
   }, 120);
@@ -112,13 +113,15 @@ export function update(fn, { silent = false, sync = true } = {}) {
   if (!silent) for (const l of listeners) l(state);
 }
 export function subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); }
-export function flush() { clearTimeout(saveTimer); localStorage.setItem(KEY, JSON.stringify(state)); }
+/** Write a waiting change now: before a sync is recorded, and when the app is closed or hidden. */
+export function flush() { if (!saveTimer) return; clearTimeout(saveTimer); saveTimer = 0; try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { console.warn('DEENORA: could not save', e); } }
+if (typeof addEventListener === 'function') { addEventListener('pagehide', flush); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); }); }
 
 export function replaceAll(next) {
   const fresh = merge(defaults(), next || {});
   for (const k of Object.keys(state)) delete state[k];
   Object.assign(state, fresh);
-  flush();
+  persist(); flush();
   for (const l of listeners) l(state);
 }
 export function resetAll() { replaceAll(defaults()); localStorage.removeItem(KEY); }

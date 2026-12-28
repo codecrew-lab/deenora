@@ -12,7 +12,7 @@ import { pushReady, pushSupported, pushOn, pushLive, enablePush, disablePush, te
 import { isIOS, installed, installButton } from '../services/install.js';
 
 export async function render() {
-  const refresh = () => { list.refresh(); drawPlan(); perm.refresh(); };
+  function refresh() { list.refresh(); drawPlan(); perm.refresh(); }
   const turnOn = async () => { if (!pushReady()) { if (permission() === 'default') await askPermission(); if (perm.isConnected) perm.refresh(); return; } if (pushSupported() && !pushOn() && permission() !== 'denied') await enable(); };
   const enable = async () => { const r = await enablePush(); if (r === 'failed') toast(t('rem.pushFail')); if (perm.isConnected) perm.refresh(); };
   const anyOn = () => state.reminders.prayer || state.reminders.ramadan || state.reminders.items.some((x) => x.on);

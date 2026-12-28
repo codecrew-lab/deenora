@@ -25,7 +25,7 @@ function pattern() {
   return s;
 }
 export async function render() {
-  const refresh = () => { top.refresh(); list.refresh(); tr.refresh(); pat.refresh(); };
+  function refresh() { top.refresh(); list.refresh(); tr.refresh(); pat.refresh(); }
   const top = live(() => { const w = lastDays(7), a = avg(w.map(sleepOn)), main = w.map((k) => state.sleep.filter((e) => e.day === k).sort((x, y) => sleepMin(y) - sleepMin(x))[0]).filter(Boolean); const beds = main.map((e) => (Date.parse(e.bed + ':00Z') - Date.parse(addDays(e.day, -1) + 'T12:00:00Z')) / 60000); const spread = beds.length > 1 ? Math.max(...beds) - Math.min(...beds) : null;
     return [h('div', { class: 'stats' }, stat(fmtDur(sleepOn(todayKey())), t('sleep.last')), stat(fmtDur(a), t('sleep.avg')), stat(spread == null ? '—' : fmtDur(spread), t('sleep.spread'))), h('p', { class: 'muted', style: { marginTop: '16px' } }, t('sleep.goalLine', { g: fmtDur(state.prefs.sleepGoal * 60) }))]; }, 'section', { class: 'card e2' });
   const pat = live(() => [cardTitle(t('sleep.pattern')), pattern()], 'section', { class: 'card' });

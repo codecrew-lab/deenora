@@ -22,7 +22,7 @@ export function goalCard(g, after) {
 }
 export async function render() {
   let st = 'active';
-  const refresh = () => body.refresh();
+  function refresh() { body.refresh(); }
   const body = live(() => { const gs = state.goals.filter((g) => g.status === st); return gs.length ? h('div', { class: 'grid g2' }, gs.map((g) => goalCard(g, refresh))) : emptyState('target', t('goal.none.' + st), st === 'active' ? t('goal.noneText') : ''); }, 'div', { style: { marginTop: '16px' } });
   return h('div', { class: 'page' }, pageHead(t('nav.goals'), t('goal.sub'), h('button', { class: 'btn primary', onclick: () => goalForm(null, refresh) }, icon('plus', 'sm'), t('goal.new'))), segmented(['active', 'paused', 'done'].map((x) => ({ value: x, label: t('goal.s.' + x) })), st, (v) => { st = v; refresh(); }, t('common.status')), body);
 }

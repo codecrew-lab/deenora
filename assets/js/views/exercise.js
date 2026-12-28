@@ -22,7 +22,7 @@ export async function exerciseForm(e, after, day) {
 }
 export async function render() {
   let pick = null;
-  const refresh = () => { top.refresh(); list.refresh(); tr.refresh(); cal.redraw(); };
+  function refresh() { top.refresh(); list.refresh(); tr.refresh(); cal.redraw(); }
   const top = live(() => { const w = sum(weekDays().map(exerciseOn)), g = state.prefs.moveWeekGoal, md = new Set(monthDays()), mo = state.exercise.filter((e) => md.has(e.day)); return [h('div', { class: 'stats' }, stat(fmtDur(w), t('ex.week')), stat(fmtDur(sum(mo.map((e) => e.min))), t('ex.month')), stat(num(mo.length), t('ex.sessions'))), h('p', { class: 'muted', style: { margin: '16px 0 8px' } }, t('live.of', { a: fmtDur(w), b: fmtDur(g) })), barLine(w / g)]; }, 'section', { class: 'card e2' });
   const list = live(() => { const es = state.exercise.filter((e) => !pick || e.day === pick).sort((a, b) => b.day.localeCompare(a.day) || b.at - a.at).slice(0, 30); return [cardTitle(pick ? fmtDate(pick, { day: 'numeric', month: 'long' }) : t('ex.history'), pick && h('button', { class: 'btn sm', onclick: () => { pick = null; list.refresh(); } }, t('common.showAll'))), es.length ? es.map((e) => entryRow({ ic: 'chart', title: exName(e), sub: [fmtDate(e.day, { day: 'numeric', month: 'short' }), fmtDur(e.min), e.km && `${num(e.km)} ${t('unit.km')}`, t('ex.i' + e.intensity), e.note].filter(Boolean).join(' · '), onEdit: () => exerciseForm(e, refresh), onDelete: () => removeWithUndo((s) => s.exercise, e.id, refresh) })) : emptyState('chart', t('ex.none'), t('ex.noneText'))]; }, 'section', { class: 'card' });
   const tr = trend(t('ex.minutes'), (k) => exerciseOn(k) || null, { fmt: (v) => num(Math.round(v)) });

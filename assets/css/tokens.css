@@ -19,7 +19,7 @@
   /* Text */
   --text-1: #FFF5F7;
   --text-2: #BDAEB8;
-  --text-3: #8F7F8B;
+  --text-3: #A999A5;
   --text-on-rose: #2A1220;
 
   /* Status (kept inside the rose family, never green/blue) */
@@ -93,15 +93,15 @@
   --bg-2: #F0DCE2;
   --bg-3: #E8CED6;
   --text-1: #2A1624;
-  --text-2: #6E5566;
-  --text-3: #95808D;
-  --rose: #B8577D;
-  --rose-deep: #9A3F64;
-  --blush: #C9789A;
-  --champagne: #9C7559;
+  --text-2: #5A4253;
+  --text-3: #6C5664;
+  --rose: #A04468;
+  --rose-deep: #873655;
+  --blush: #973F62;
+  --champagne: #76533B;
   --ok: #B8577D;
   --ok-fill: #C9789A;
-  --late: #9C7559;
+  --late: #8A6247;
   --missed: #7D3A55;
   --untracked: rgba(80, 30, 60, 0.12);
   --glass-border: rgba(120, 50, 85, 0.14);
