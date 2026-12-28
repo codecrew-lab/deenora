@@ -15,8 +15,9 @@ function defaults() {
     profile: { name: '', gender: '' }, // gender: '' not asked yet | female | male | none (prefer not to say)
     prefs: {
       lang: 'en', theme: 'rose', method: null, school: 0, highLat: 3,
-      translation: 'en.sahih', arabicScale: 1, bookView: 'both', hijriAdjust: 0, clock: '12',
+      translation: 'en.sahih', arabicScale: 1, bookView: 'both', hijriAdjust: 0, hijriStarts: {}, hijriLive: true, clock: '12',
       sound: false, haptics: true, dashboard: [...DASHBOARD_SECTIONS], hidden: [...DASHBOARD_DEFAULT_HIDDEN],
+      // hijriStarts: 'year-month' -> first day, set by the user after a local moon sighting
       goals: { quranAyahs: 10, dhikr: 100 },
       // Personal wellness targets — the user's own, never presented as medical advice
       pauseWorship: false, // private, manual only (core/pause.js)
@@ -29,7 +30,7 @@ function defaults() {
     duas: { saved: [], recent: [], collections: [] },
     quran: { bookmarks: [], last: null, log: {}, recent: [], page: null, pageMarks: [] }, // log: date -> ayahs read; page = place in book mode
     dhikr: { counts: {}, log: {}, history: [], custom: [], active: 'subhanallah' },
-    ramadan: {},    // hijriYear -> { days: { n: 'fasted'|'missed'|'excused' }, notes: { n: text }, goals: {n:{...}} }
+    ramadan: {},    // hijriYear -> { days: { 'YYYY-MM-DD': 'fasted'|'missed'|'excused' }, notes, goals } — by real date, so a moon-sighting change never moves a record
     // Spiritual extras
     deeds: [],      // { id, day, text, at }
     sadaqah: [],    // { id, day, amount, currency, note, at }  (private, never shown on dashboard)

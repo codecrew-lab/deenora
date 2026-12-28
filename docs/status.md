@@ -5,6 +5,7 @@
 - Prayer times in 14 cities, four months each: order, time zone, Isha after midnight, Arctic days
 - Quran book mode, English-only translations, gender step, menstruation mode on and off
 - Recording, undo, reload, offline opening
+- Live Hijri calendar (Saudi, through AlAdhan), local Ramadan and Eid dates, fasts staying on their real dates
 
 ## Not verified yet: do before public launch
 - Quran text, page numbers and translations compared verse by verse with an independent source
@@ -14,5 +15,6 @@
 - Reminders over a full day, and the compass on a real phone
 
 ## Limits
+- The live Hijri calendar follows Saudi Arabia only. AlAdhan does not say when a date was confirmed by sighting or how fast it updates
 - Reminders appear only while the app is open
 - Days not recorded during menstruation mode end a prayer streak, because no dates are stored

@@ -1,6 +1,6 @@
 // Time-zone and calendar helpers. All prayer logic runs in the chosen city's time zone,
 // so the app behaves correctly even if the device is set to another zone.
-import { state } from './store.js';
+import { state, cache } from './store.js';
 import { lang } from './i18n.js';
 
 export const deviceTZ = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
@@ -84,12 +84,35 @@ function hijriFmt(loc, opts) {
   }
   return hijriFmtCache.get(k);
 }
-export function hijri(k) {
+function calcHijri(k) {
   const adj = addDays(k, state.prefs.hijriAdjust || 0);
   const p = {};
   for (const { type, value } of hijriFmt('en', { day: 'numeric', month: 'numeric', year: 'numeric' }).formatToParts(utcNoon(adj))) p[type] = value;
   return { d: parseInt(p.day, 10), m: parseInt(p.month, 10), y: parseInt(p.year, 10) };
 }
+let liveStarts = cache.get('hijri-live')?.starts || {};
+export const setLiveStarts = (s) => { liveStarts = s; };
+/** Month starts in force: the live calendar (unless switched off or shifted by hand), then the user's own dates on top. */
+const starts = () => ({ ...(state.prefs.hijriLive && !state.prefs.hijriAdjust ? liveStarts : {}), ...state.prefs.hijriStarts });
+
+/** Hijri date for a day: calculated, then corrected by the live calendar and by any month start the user set. */
+export function hijri(k) {
+  const c = calcHijri(k), set = starts();
+  if (!Object.keys(set).length) return c;
+  const day = (from) => Math.min(30, diffDays(from, k) + 1);
+  const own = set[`${c.y}-${c.m}`], ny = c.m === 12 ? c.y + 1 : c.y, nm = c.m === 12 ? 1 : c.m + 1, next = set[`${ny}-${nm}`];
+  if (next && k >= next) return { d: day(next), m: nm, y: ny };
+  const start = addDays(k, 1 - c.d);
+  if (own && k < own) { // the new month has not begun here yet
+    const e = addDays(start, -1), p = calcHijri(e);
+    return { d: day(set[`${p.y}-${p.m}`] || addDays(e, 1 - p.d)), m: p.m, y: p.y };
+  }
+  return own ? { ...c, d: day(own) } : c;
+}
+/** First day of a month before the user's own choice: live if known, otherwise calculated. Near `k`. */
+export function calcStart(y, m, k) {
+  if (state.prefs.hijriLive && !state.prefs.hijriAdjust && liveStarts[`${y}-${m}`]) return liveStarts[`${y}-${m}`];
+  for (let i = -40; i <= 40; i++) { const x = addDays(k, i), c = calcHijri(x); if (c.y === y && c.m === m && c.d === 1) return x; } return null; }
 export const HIJRI_MONTHS_EN = ['Muharram', 'Safar', 'Rabi al-Awwal', 'Rabi al-Thani', 'Jumada al-Ula', 'Jumada al-Akhirah', 'Rajab', "Sha'ban", 'Ramadan', 'Shawwal', "Dhu al-Qa'dah", 'Dhu al-Hijjah'];
 export const HIJRI_MONTHS_AR = ['مُحَرَّم', 'صَفَر', 'رَبِيع الأوَّل', 'رَبِيع الآخِر', 'جُمَادَى الأُولَى', 'جُمَادَى الآخِرَة', 'رَجَب', 'شَعْبَان', 'رَمَضَان', 'شَوَّال', 'ذُو القَعْدَة', 'ذُو الحِجَّة'];
 export function fmtHijri(k) {

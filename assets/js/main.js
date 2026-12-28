@@ -167,6 +167,7 @@ async function boot() {
   setTimeout(async () => {
     (await import('./services/notify.js')).startReminderEngine();
     (await import('./services/sync.js')).initSync();
+    (await import('./services/hijrilive.js')).startHijriLive();
   }, 600);
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('sw.js').catch(() => {});

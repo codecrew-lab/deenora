@@ -27,6 +27,7 @@ self.PRECACHE = [
  "assets/js/main.js",
  "assets/js/services/config.js",
  "assets/js/services/geo.js",
+ "assets/js/services/hijrilive.js",
  "assets/js/services/metrics.js",
  "assets/js/services/notify.js",
  "assets/js/services/praycalc.js",
