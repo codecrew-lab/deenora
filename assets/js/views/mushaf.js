@@ -25,7 +25,7 @@ export const endMark = (n) => h('span', { class: 'end', 'aria-label': t('mushaf.
 function star(label, lang) {
   const s = svg('svg', { viewBox: '0 0 64 64', 'aria-hidden': 'true' }), sq = { x: 13, y: 13, width: 38, height: 38, rx: 2 };
   s.append(svg('rect', sq), svg('rect', { ...sq, transform: 'rotate(45 32 32)' }), svg('circle', { cx: 32, cy: 32, r: 17.5 }), svg('circle', { cx: 32, cy: 32, r: 15, class: 'in' }));
-  return h('span', { class: 'sh-star', 'aria-hidden': 'true' }, s, h('b', lang ? { lang } : {}, label));
+  return h('span', { class: 'sh-star', 'aria-hidden': 'true' }, s, h('b', { lang: lang || null, class: String(label).length > 2 ? 'n3' : null }, label));
 }
 /** The framed title that opens every surah. x: { n, ar, en, meaning, type, count } */
 export function surahHead(x, big = false) {

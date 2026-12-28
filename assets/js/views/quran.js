@@ -4,16 +4,18 @@ import { t, num } from '../core/i18n.js';
 import { state, update } from '../core/store.js';
 import { todayKey, fmtDate } from '../core/time.js';
 import { bookmarkButton, loader, notice, emptyState, copyText, toast } from '../core/ui.js';
-import { pageHead, cardTitle, live, barChart, lastDays, dowName } from '../core/widgets.js';
+import { pageHead, cardTitle, switchEl, barChart, lastDays, dowName } from '../core/widgets.js';
 import { weekday } from '../core/time.js';
 import { barLine } from '../core/dom.js';
 import * as Q from '../services/quran.js';
 import { quranOn } from '../services/metrics.js';
 import { go } from '../core/nav.js';
 import { logAyahs, opened } from '../services/readsession.js';
-import { verseNodes, endMark, surahHead, stopGuide } from './mushaf.js';
+import { verseNodes, endMark, surahHead } from './mushaf.js';
+import { readOptions, quietBar } from './readoptions.js';
 
 
+const HINT = 'deenora:verseHint';
 let audio = null;
 function stopAudio() { if (audio) { audio.onended = audio.onerror = null; audio.pause(); audio = null; } }
 
@@ -30,7 +32,23 @@ async function reader(kind, n, jump) {
   };
   const rows = new Map();
   let playing = -1;
-  const mark = (i) => { rows.forEach((el, j) => { el.classList.toggle('hl', j === i); const b = el.querySelector('.play'); if (b) { clear(b).append(icon(j === i ? 'pause' : 'play', 'sm')); b.setAttribute('aria-label', t(j === i ? 'quran.pause' : 'quran.play', { a: ayahs[j].n })); } }); };
+  const listenB = h('button', { class: 'btn icon ghost', onclick: () => (playing >= 0 ? play(playing) : play(openAt >= 0 ? openAt : firstSeen())) });
+  const mark = (i) => { rows.forEach((el, j) => el.classList.toggle('hl', j === i)); clear(listenB).append(icon(i >= 0 ? 'pause' : 'play')); listenB.setAttribute('aria-label', t(i >= 0 ? 'mushaf.stop' : 'quran.listen')); if (openAt >= 0) tools(openAt); };
+  /** The first verse in view, so listening starts where the reader is */
+  const firstSeen = () => { for (const [i, el] of rows) if (el.getBoundingClientRect().bottom > 120) return i; return 0; };
+  // A verse shows its tools only when it is tapped; one at a time
+  let openAt = -1;
+  function tools(i) {
+    const a = ayahs[i], el = rows.get(i), old = el.querySelector('.ayah-tools');
+    const isB = state.quran.bookmarks.some((b) => b.s === a.surah && b.a === a.n), { text } = Q.splitBasmala(a.surah, a.n, a.ar);
+    const bar = h('div', { class: 'ayah-tools' }, h('button', { class: 'btn sm play', 'aria-label': t(playing === i ? 'quran.pause' : 'quran.play', { a: a.n }), onclick: () => play(i) }, icon(playing === i ? 'pause' : 'play', 'sm'), t(playing === i ? 'quran.pause' : 'quran.listenShort')),
+      h('button', { class: 'btn sm', onclick: () => { markRead(i); close(); } }, icon('check', 'sm'), t('quran.readTo')), h('span', { class: 'grow' }),
+      bookmarkButton({ on: isB, label: t('quran.bookmark', { a: `${a.surah}:${a.n}` }), onToggle: (on) => { update((s) => { s.quran.bookmarks = s.quran.bookmarks.filter((b) => !(b.s === a.surah && b.a === a.n)); if (on) s.quran.bookmarks.unshift({ s: a.surah, a: a.n, name: a.surahName, at: Date.now() }); }); el.classList.toggle('marked', on); } }),
+      h('button', { class: 'btn icon ghost sm', 'aria-label': t('common.copy'), onclick: () => copyText(`${text}\n\n${a.tr}\n\n(${a.surah}:${a.n})`) }, icon('copy', 'sm')));
+    if (old) { const had = old.contains(document.activeElement) && document.activeElement.classList.contains('play'); old.replaceWith(bar); if (had) bar.querySelector('.play').focus(); } else el.append(bar);
+  }
+  function close() { if (openAt < 0) return; const el = rows.get(openAt); el?.classList.remove('open'); el?.querySelector('.ayah-tools')?.remove(); el?.querySelector('.ayah-more').setAttribute('aria-expanded', 'false'); openAt = -1; }
+  function toggle(i) { const same = openAt === i; close(); if (same) return; openAt = i; const el = rows.get(i); el.classList.add('open'); el.querySelector('.ayah-more').setAttribute('aria-expanded', 'true'); tools(i); if (!localStorage.getItem(HINT)) { try { localStorage.setItem(HINT, '1'); } catch { /* full */ } page.querySelector('.tap-hint')?.remove(); } }
   function play(i) {
     if (playing === i) { stopAudio(); playing = -1; mark(-1); return; }
     stopAudio();
@@ -52,36 +70,38 @@ async function reader(kind, n, jump) {
     countedTo = i; logAyahs(count); saveLast(ayahs[i]);
     toast(t('quran.logged', { n: count }), { action: t('common.undo'), onAction: () => { logAyahs(-count); countedTo = prev; update((s) => { s.quran.last = last; }); } });
   }
-  let startIndex = 0;
+  let startIndex = 0, unquiet = null;
   function paint() {
     opened({ name: kind === 'surah' ? meta.englishName : t('quran.juzN', { n }) });
     rows.clear(); clear(page);
     startIndex = Math.max(0, ayahs.findIndex((a) => a.n === jump && kind === 'surah'));
-    page.append(h('div', { class: 'reader-bar glass glass-live' }, h('a', { class: 'btn icon ghost sm', href: '#/quran', 'aria-label': t('quran.back') }, icon('chevL', 'sm flip-rtl')),
-      h('b', { style: { flex: 1, textAlign: 'center' } }, kind === 'surah' ? `${num(n)}. ${meta.englishName}` : t('quran.juzN', { n })),
-      h('a', { class: 'btn icon ghost sm', href: '#/quran/book/' + ayahs[startIndex].page, 'aria-label': t('mushaf.open'), title: t('mushaf.open') }, icon('quran', 'sm')),
-      h('button', { class: 'btn icon ghost sm', 'aria-label': t('quran.smaller'), onclick: () => size(-0.1) }, 'A−'), h('button', { class: 'btn icon ghost sm', 'aria-label': t('quran.larger'), onclick: () => size(0.1) }, 'A+')),
-      kind === 'surah' && surahHead({ n, ar: meta.name, en: meta.englishName, meaning: meta.englishNameTranslation, type: meta.revelationType, count: meta.numberOfAyahs }, true));
+    openAt = -1;
+    page.classList.toggle('no-tr', !state.prefs.readEnglish);
+    const bar = h('div', { class: 'reader-bar' }, h('a', { class: 'btn icon ghost', href: '#/quran', 'aria-label': t('quran.back') }, icon('chevL')),
+      h('b', {}, kind === 'surah' ? meta.englishName : t('quran.juzN', { n })), listenB, h('button', { class: 'btn icon ghost aa', 'aria-label': t('room.options'), onclick: options }, 'Aa'));
+    unquiet?.(); unquiet = quietBar(bar); mark(-1);
+    page.append(...[bar,
+      kind === 'surah' && surahHead({ n, ar: meta.name, en: meta.englishName, meaning: meta.englishNameTranslation, type: meta.revelationType, count: meta.numberOfAyahs }, true),
+      !localStorage.getItem(HINT) && h('p', { class: 'tap-hint' }, t('quran.tapHint'))].filter(Boolean));
     ayahs.forEach((a, i) => {
       const { basmala, text } = Q.splitBasmala(a.surah, a.n, a.ar);
       if (kind === 'juz' && (i === 0 || ayahs[i - 1].surah !== a.surah)) page.append(surahHead(a.head));
       if (basmala) page.append(h('p', { class: 'basmala', lang: 'ar' }, basmala));
-      const isB = () => state.quran.bookmarks.some((b) => b.s === a.surah && b.a === a.n);
-      const el = h('div', { class: 'ayah', id: `a${a.surah}-${a.n}` }, h('div', { class: 'ayah-tools' }, h('span', { class: 'ayah-no num' }, `${a.surah}:${a.n}`),
-        h('button', { class: 'btn icon ghost sm play', 'aria-label': t('quran.play', { a: a.n }), onclick: () => play(i) }, icon('play', 'sm')),
-        bookmarkButton({ on: isB(), label: t('quran.bookmark', { a: `${a.surah}:${a.n}` }), onToggle: (on) => update((s) => { s.quran.bookmarks = s.quran.bookmarks.filter((b) => !(b.s === a.surah && b.a === a.n)); if (on) s.quran.bookmarks.unshift({ s: a.surah, a: a.n, name: a.surahName, at: Date.now() }); }) }),
-        h('button', { class: 'btn icon ghost sm', 'aria-label': t('common.copy'), onclick: () => copyText(`${text}\n\n${a.tr}\n\n(${a.surah}:${a.n})`) }, icon('copy', 'sm')),
-        h('button', { class: 'btn sm', onclick: () => markRead(i) }, icon('check', 'sm'), t('quran.readTo'))),
-        h('p', { class: 'quran-ar', lang: 'ar' }, verseNodes(text), endMark(a.n)), h('p', { class: 'tr', dir: 'ltr', }, a.tr));
+      const saved = state.quran.bookmarks.some((b) => b.s === a.surah && b.a === a.n);
+      const el = h('div', { class: 'ayah' + (saved ? ' marked' : ''), id: `a${a.surah}-${a.n}`, onclick: (e) => { if (!e.target.closest('button, a') && !String(getSelection())) toggle(i); } },
+        h('p', { class: 'quran-ar', lang: 'ar' }, verseNodes(text), endMark(a.n)), h('p', { class: 'tr', dir: 'ltr', dataset: { n: a.n } }, a.tr),
+        h('button', { class: 'ayah-more', 'aria-expanded': 'false', onclick: () => toggle(i) }, t('quran.more', { a: `${a.surah}:${a.n}` })));
       rows.set(i, el); page.append(el);
     });
     const next = kind === 'surah' ? (n < 114 ? 'quran/' + (n + 1) : null) : n < 30 ? 'quran/juz/' + (n + 1) : null;
-    page.append(h('div', { style: { marginTop: '24px' } }, stopGuide()), h('div', { class: 'hstack between', style: { marginTop: '16px' } }, h('small', { class: 'faint' }, t('quran.credit', { t: Q.edition(tr).name })), next && h('a', { class: 'btn', href: '#/' + next }, t(kind === 'surah' ? 'quran.nextSurah' : 'quran.nextJuz'), icon('chevR', 'sm flip-rtl'))));
+    page.append(h('div', { class: 'reader-end' }, h('button', { class: 'btn primary', onclick: () => markRead(ayahs.length - 1) }, icon('check', 'sm'), t(kind === 'surah' ? 'quran.finished' : 'quran.finishedJuz')), next && h('a', { class: 'btn', href: '#/' + next }, t(kind === 'surah' ? 'quran.nextSurah' : 'quran.nextJuz'), icon('chevR', 'sm flip-rtl'))));
     if (kind === 'surah') { const a = ayahs[startIndex]; if (!state.quran.last || state.quran.last.s !== n) saveLast(a); if (startIndex > 0) setTimeout(() => rows.get(startIndex)?.scrollIntoView({ block: 'start' }), 80); }
   }
-  const size = (d) => { update((s) => { s.prefs.arabicScale = Math.min(1.8, Math.max(0.7, +(s.prefs.arabicScale + d).toFixed(1))); }); document.documentElement.style.setProperty('--arabic-scale', state.prefs.arabicScale); };
+  const options = () => { const at = ayahs[firstSeen()]; readOptions({ rows: [() => h('div', { class: 'ro-row' }, h('span', { class: 'grow' }, t('room.english')), switchEl(state.prefs.readEnglish, t('room.english'), (on) => { update((s) => { s.prefs.readEnglish = on; }); page.classList.toggle('no-tr', !on); }))], swap: { href: '#/quran/book/' + at.page, label: t('mushaf.open') } }); };
+  const onKey = (e) => { if (e.key === 'Escape' && !document.querySelector('.overlay')) { if (openAt >= 0) close(); else go('quran'); } };
+  document.addEventListener('keydown', onKey);
   await load();
-  return { el: page, destroy: stopAudio };
+  return { el: page, destroy: () => { stopAudio(); unquiet?.(); document.removeEventListener('keydown', onKey); } };
 }
 
 export async function render({ params, query }) {
@@ -98,7 +118,7 @@ export async function render({ params, query }) {
     clear(body);
     if (tab === 'juz') body.append(h('div', { class: 'juz-grid' }, Q.JUZ_STARTS.map((s, i) => h('a', { class: 'cat-tile', href: '#/quran/juz/' + (i + 1) }, t('quran.juzN', { n: i + 1 }), h('small', {}, s)))));
     else if (tab === 'bookmarks') { const pm = state.quran.pageMarks; if (pm.length) body.append(h('div', { class: 'card rows', style: { marginBottom: '14px' } }, pm.map((n) => h('a', { class: 'row', href: '#/quran/book/' + n }, icon('quran'), h('span', { class: 'grow' }, t('mushaf.page', { n })))))); if (state.quran.bookmarks.length || !pm.length) body.append(state.quran.bookmarks.length ? h('div', { class: 'card rows' }, state.quran.bookmarks.map((b) => h('a', { class: 'row', href: `#/quran/${b.s}?a=${b.a}` }, icon('bookmark'), h('span', { class: 'grow' }, `${b.name} ${b.s}:${b.a}`), h('small', { class: 'faint' }, new Date(b.at).toLocaleDateString())))) : emptyState('bookmark', t('quran.noBookmarks'), t('quran.noBookmarksText'))); }
-    else if (tab === 'recent') body.append(state.quran.recent.length ? h('div', { class: 'card rows' }, state.quran.recent.map((b) => h('a', { class: 'row', href: `#/quran/${b.s}?a=${b.a}` }, icon('clock'), h('span', { class: 'grow' }, `${b.name} ${b.s}:${b.a}`)))) : emptyState('quran', t('quran.noRecent'), ''));
+    else if (tab === 'recent') body.append(h('section', { class: 'card', style: { marginBottom: '14px' } }, cardTitle(t('quran.week')), barChart(lastDays(7).map((k) => ({ label: dowName(weekday(k)), value: state.quran.log[k] ?? null })), { goal: state.prefs.goals.quranAyahs, label: t('quran.week'), height: 110 })), state.quran.recent.length ? h('div', { class: 'card rows' }, state.quran.recent.map((b) => h('a', { class: 'row', href: `#/quran/${b.s}?a=${b.a}` }, icon('clock'), h('span', { class: 'grow' }, `${b.name} ${b.s}:${b.a}`)))) : emptyState('quran', t('quran.noRecent'), ''));
     else if (!surahs) body.append(loader());
     else if (surahs === 'fail') body.append(notice(t('quran.failedText'), 'warn'), h('button', { class: 'btn', style: { marginTop: '12px' }, onclick: load }, t('common.retry')));
     else {
@@ -108,9 +128,11 @@ export async function render({ params, query }) {
   }
   function load() { surahs = null; draw(); Q.listSurahs().then((s) => { surahs = s; }).catch(() => { surahs = 'fail'; }).finally(draw); }
   load();
-  const goal = live(() => { const n = quranOn(todayKey()), g = state.prefs.goals.quranAyahs; return [cardTitle(t('quran.today')), h('p', { style: { marginBottom: '10px' } }, t('quran.goalLine', { a: n, b: g })), barLine(n / g), h('div', { style: { marginTop: '14px' } }, barChart(lastDays(7).map((k) => ({ label: dowName(weekday(k)), value: state.quran.log[k] ?? null })), { goal: g, label: t('quran.today'), height: 110 }))]; }, 'section', { class: 'card' });
+  const read = quranOn(todayKey()), aim = state.prefs.goals.quranAyahs;
   const last = state.quran.last;
-  return h('div', { class: 'page' }, pageHead(t('nav.quran'), t('quran.sub'), h('a', { class: 'btn primary', href: '#/quran/book' }, icon('quran', 'sm'), state.quran.page ? `${t('mushaf.title')} · ${t('mushaf.page', { n: state.quran.page })}` : t('mushaf.open'))),
-    h('div', { class: 'grid g2', style: { marginBottom: '20px' } }, h('section', { class: 'card rose' }, cardTitle(t('quran.continue')), last ? [h('div', { class: 'display', style: { fontSize: '1.9rem' } }, last.name), h('p', { class: 'muted', style: { margin: '6px 0 16px' } }, t('quran.atAyah', { a: last.a }), last.at ? ` · ${fmtDate(new Date(last.at).toISOString().slice(0, 10), { day: 'numeric', month: 'short' })}` : ''), h('a', { class: 'btn primary', href: `#/quran/${last.s}?a=${last.a}` }, t('quran.resume'))] : [h('p', { class: 'muted', style: { marginBottom: '16px' } }, t('quran.startText')), h('a', { class: 'btn primary', href: '#/quran/1' }, t('quran.start'))]), goal),
+  return h('div', { class: 'page quran-home' }, pageHead(t('nav.quran'), t('quran.sub')),
+    h('section', { class: 'card rose q-continue' }, h('div', { class: 'grow' }, h('p', { class: 'eyebrow' }, t(last ? 'quran.continue' : 'quran.begin')), h('h2', {}, last ? last.name : 'Al-Fatihah'), h('p', { class: 'muted' }, last ? t('quran.atAyah', { a: last.a }) : t('quran.startText'))),
+      h('div', { class: 'q-go' }, h('a', { class: 'btn primary lg', href: last ? `#/quran/${last.s}?a=${last.a}` : '#/quran/1' }, t(last ? 'quran.resume' : 'quran.start')), h('a', { class: 'btn lg', href: '#/quran/book' }, icon('quran', 'sm'), state.quran.page ? t('mushaf.bookAt', { n: state.quran.page }) : t('mushaf.open'))),
+      h('div', { class: 'q-today' }, h('span', {}, t('quran.goalToday', { a: read, b: aim })), barLine(read / aim))),
     h('div', { class: 'search-box', style: { marginBottom: '14px' } }, icon('search'), input), tabs, body);
 }

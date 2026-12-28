@@ -16,7 +16,7 @@ function defaults() {
     profile: { name: '', gender: '' }, // gender: '' not asked yet | female | male | none (prefer not to say)
     prefs: {
       lang: 'en', theme: 'rose', method: null, school: 0, highLat: 3,
-      translation: 'en.sahih', arabicScale: 1, bookView: 'both', hijriAdjust: 0, hijriStarts: {}, hijriLive: true, clock: '12',
+      translation: 'en.sahih', readEnglish: true, arabicScale: 1, bookView: 'both', hijriAdjust: 0, hijriStarts: {}, hijriLive: true, clock: '12',
       sound: false, haptics: true, dashboard: [...DASHBOARD_SECTIONS], hidden: [...DASHBOARD_DEFAULT_HIDDEN],
       // hijriStarts: 'year-month' -> first day, set by the user after a local moon sighting
       goals: { quranAyahs: 10, dhikr: 100 },

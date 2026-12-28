@@ -102,7 +102,7 @@ export async function syncNow() {
       const now = JSON.parse(JSON.stringify(state)), next = merge3(local, now, merged);
       if (!same(next, now)) {
         applying = true; replaceAll(next); applying = false;
-        if (!document.querySelector('.overlay, .focus-mode') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) window.DEENORA?.refreshAll();
+        if (!document.querySelector('.overlay, .focus-mode, .reader, .book-page') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) window.DEENORA?.refreshAll();
       }
       setStatus('ok'); return;
     }

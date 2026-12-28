@@ -31,7 +31,7 @@ export async function refreshHijri(force = false) {
 }
 
 export function startHijriLive() {
-  const run = () => refreshHijri().then((changed) => { if (changed && !document.querySelector('.overlay, .focus-mode, .book') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) window.DEENORA?.refreshAll(); });
+  const run = () => refreshHijri().then((changed) => { if (changed && !document.querySelector('.overlay, .focus-mode, .reader, .book-page') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) window.DEENORA?.refreshAll(); });
   run(); setInterval(run, 30 * 60e3); addEventListener('online', run);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) run(); });
 }

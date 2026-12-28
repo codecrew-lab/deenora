@@ -3,6 +3,7 @@
 ## Tested in a browser
 - Every screen at 1366, 768 and 360 px wide; home page order and alignment at 360, 820, 1366 and 1920 px
 - All 6,236 Quran verses match the Tanzil text and quran.com exactly. The app refuses a damaged copy
+- The reading room: nothing but the Quran on screen, tools on tap, held-back reminders (`tests/reader.mjs`)
 - Quran book mode, page starts (604) and juz starts (30), English-only translations, the reading question
 - Prayer times in 14 cities, four months each: order, time zone, Isha after midnight, Arctic days
 - Gender step, menstruation mode, recording, undo, reload, offline opening

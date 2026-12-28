@@ -37,7 +37,11 @@ export async function planFor(k) {
   return out.filter((x) => x.min >= 0 && x.min < 1440).sort((a, b) => a.min - b.min);
 }
 
-async function show(r) {
+// While the Quran is open only prayer, suhoor and iftar messages appear; the rest wait until the reader leaves.
+const held = [];
+export function releaseHeld() { held.splice(0).slice(-3).forEach(show); }
+export async function show(r) {
+  if (document.body.classList.contains('reading') && !['salah', 'ramadan'].includes(r.route)) { held.push(r); return; }
   toast(`${r.title}${r.body ? ' — ' + r.body : ''}`, { ms: 8000 });
   if (permission() !== 'granted' || (await import('./push.js')).pushLive()) return; // push delivers it
   const opt = { body: r.body, icon: 'assets/img/icon-192.png', tag: 'deenora-' + r.id, data: { route: r.route } };

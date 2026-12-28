@@ -7,7 +7,8 @@ import { bookmarkButton, loader, toast } from '../core/ui.js';
 import { segmented } from '../core/widgets.js';
 import * as Q from '../services/quran.js';
 import { logAyahs, opened } from '../services/readsession.js';
-import { verseNodes, endMark, surahHead, stopGuide } from './mushaf.js';
+import { verseNodes, endMark, surahHead } from './mushaf.js';
+import { readOptions } from './readoptions.js';
 
 const LAST = Q.PAGES, clampPage = (p) => Math.min(LAST, Math.max(1, Math.round(p) || 1));
 const counted = new Set();
@@ -17,7 +18,7 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export async function book(start) {
   const wide = matchMedia('(min-width: 1000px)');
-  let page = clampPage(start), goal = page, seq = 0, audio = null, playing = null, shown = [];
+  let page = clampPage(start), goal = page, seq = 0, audio = null, playing = null, shown = [], panel = null;
   const mode = () => state.prefs.bookView;
   const pair = () => wide.matches && mode() === 'arabic';
   const step = () => (pair() ? 2 : 1);
@@ -25,12 +26,12 @@ export async function book(start) {
 
   const spread = h('div', { class: 'book', 'aria-live': 'polite' }, loader()), wrap = h('div', { class: 'book-wrap' }, spread);
   const input = h('input', { class: 'input num', type: 'number', min: 1, max: LAST, inputmode: 'numeric', 'aria-label': t('mushaf.goPage') });
-  input.addEventListener('change', () => { if (input.value) show(+input.value); });
+  input.addEventListener('change', () => { if (input.value) { show(+input.value); panel?.close(); } });
   const surahSel = h('select', { class: 'select', 'aria-label': t('mushaf.goSurah') }, h('option', { value: '' }, t('mushaf.goSurah')));
   Q.listSurahs().then((l) => surahSel.append(...l.map((s) => h('option', { value: s.number }, `${s.number}. ${s.englishName}`)))).catch(() => {});
-  surahSel.addEventListener('change', async () => { const s = +surahSel.value; if (!s) return; try { show(await Q.pageOf(s, 1)); } catch { toast(t('quran.failedText')); } surahSel.value = ''; });
+  surahSel.addEventListener('change', async () => { const s = +surahSel.value; if (!s) return; try { show(await Q.pageOf(s, 1)); } catch { toast(t('quran.failedText')); } surahSel.value = ''; panel?.close(); });
   const marks = h('span'), playBtn = h('button', { class: 'btn icon ghost', onclick: () => (playing ? stop() : playFrom(0)) });
-  const slider = h('input', { type: 'range', min: 1, max: LAST, 'aria-label': t('mushaf.goPage'), oninput: () => { input.value = slider.value; }, onchange: () => show(+slider.value) });
+  const slider = h('input', { type: 'range', min: 1, max: LAST, 'aria-label': t('mushaf.goPage'), oninput: () => { input.value = slider.value; }, onchange: () => { show(+slider.value); panel?.close(); } });
   const nextB = h('button', { class: 'btn', onclick: () => turn(1) }, icon('chevL', 'sm'), t('mushaf.next'));
   const prevB = h('button', { class: 'btn', onclick: () => turn(-1) }, t('mushaf.prev'), icon('chevR', 'sm'));
   const readB = h('button', { class: 'btn primary', onclick: markRead }, icon('check', 'sm'), h('span', {}, ''));
@@ -60,7 +61,7 @@ export async function book(start) {
   }
   /** Largest text that fits the page; a very full page on a small screen grows instead of shrinking the text too far. */
   function fit() {
-    const target = Math.max(430, Math.min(820, innerHeight - (wide.matches ? 250 : 270)));
+    const target = Math.max(430, Math.min(980, innerHeight - (wide.matches ? 158 : 166)));
     spread.style.setProperty('--sheet-h', target + 'px');
     for (const s of spread.querySelectorAll('.sheet')) {
       const ar = s.classList.contains('arab'), body = s.querySelector('.body'), flow = s.querySelector('.flow'), room = target - 104;
@@ -125,21 +126,20 @@ export async function book(start) {
     toast(t('quran.logged', { n }), { action: t('common.undo'), onAction: () => { pages.forEach((p) => counted.delete(p)); logAyahs(-n); } });
   }
 
-  const onKey = (e) => { if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName) || document.querySelector('.overlay')) return; if (e.key === 'ArrowLeft') turn(1); else if (e.key === 'ArrowRight') turn(-1); };
+  const onKey = (e) => { if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName) || document.querySelector('.overlay')) return; if (e.key === 'Escape') location.hash = '#/quran'; else if (e.key === 'ArrowLeft') turn(1); else if (e.key === 'ArrowRight') turn(-1); };
   let x0 = null, y0 = 0;
   spread.addEventListener('touchstart', (e) => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive: true });
   spread.addEventListener('touchend', (e) => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.6) turn(dx > 0 ? 1 : -1); }, { passive: true });
   let rt; const onSize = () => { clearTimeout(rt); rt = setTimeout(fit, 120); }, onWide = () => show(page, 0);
   document.addEventListener('keydown', onKey); addEventListener('resize', onSize); wide.addEventListener('change', onWide);
-  const size = (d) => { update((s) => { s.prefs.arabicScale = Math.min(1.8, Math.max(0.7, +(s.prefs.arabicScale + d).toFixed(1))); }); document.documentElement.style.setProperty('--arabic-scale', state.prefs.arabicScale); fit(); };
-
+  const options = () => { controls(); panel = readOptions({ onSize: fit, swap: { href: `#/quran/${shown[0]?.surah || 1}?a=${shown[0]?.n || 1}`, label: t('mushaf.asVerses') }, rows: [
+    () => segmented([{ value: 'both', label: t('mushaf.both') }, { value: 'arabic', label: t('mushaf.arabic') }], mode(), (v) => { update((s) => { s.prefs.bookView = v; }); show(page, 0); }, t('mushaf.view')),
+    () => h('div', { class: 'book-go' }, surahSel, input, h('span', { class: 'muted' }, t('mushaf.of', { n: LAST })), slider),
+    () => h('p', { class: 'faint' }, t('mushaf.hint'))] }); };
   const el = h('div', { class: 'page book-page' },
     h('div', { class: 'book-bar' }, h('a', { class: 'btn icon ghost', href: '#/quran', 'aria-label': t('quran.back') }, icon('chevL')), h('h1', {}, t('mushaf.title')),
-      segmented([{ value: 'both', label: t('mushaf.both') }, { value: 'arabic', label: t('mushaf.arabic') }], mode(), (v) => { update((s) => { s.prefs.bookView = v; }); show(page, 0); }, t('mushaf.view')),
-      h('div', { class: 'hstack', style: { gap: '4px' } }, h('button', { class: 'btn icon ghost sm', 'aria-label': t('quran.smaller'), onclick: () => size(-0.1) }, 'A−'), h('button', { class: 'btn icon ghost sm', 'aria-label': t('quran.larger'), onclick: () => size(0.1) }, 'A+'), playBtn, marks)),
-    wrap, h('div', { class: 'book-nav' }, nextB, readB, prevB),
-    h('div', { class: 'book-go' }, surahSel, slider, input, h('span', { class: 'muted' }, t('mushaf.of', { n: LAST }))),
-    stopGuide(), h('p', { class: 'faint', style: { fontSize: '0.8rem', textAlign: 'center', marginTop: '12px' } }, t('mushaf.hint'), ' ', t('quran.credit', { t: Q.edition(state.prefs.translation).name })));
+      h('div', { class: 'hstack' }, playBtn, marks, h('button', { class: 'btn icon ghost aa', 'aria-label': t('room.options'), onclick: options }, 'Aa'))),
+    wrap, h('div', { class: 'book-nav' }, nextB, readB, prevB));
   requestAnimationFrame(() => show(page, 0));
   return { el, destroy: () => { seq++; stop(); clearTimeout(rt); document.removeEventListener('keydown', onKey); removeEventListener('resize', onSize); wide.removeEventListener('change', onWide); } };
 }

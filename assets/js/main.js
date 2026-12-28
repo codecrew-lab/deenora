@@ -90,6 +90,10 @@ async function render() {
   if (seq !== renderSeq) { out?.destroy?.(); return; }
   const el = out instanceof Node ? out : out?.el;
   current.destroy = out?.destroy || null;
+  // The reading room: while the Quran is open nothing else is on the screen
+  const was = document.body.classList.contains('reading'), reading = el.matches('.reader, .book-page');
+  document.body.classList.toggle('reading', reading);
+  if (was && !reading) import('./services/notify.js').then((m) => m.releaseHeld());
   clear(host);
   if (!isLanding) {
     const section = sectionOf(route);
@@ -151,7 +155,7 @@ function drawStrip(route) {
   if (typeof route === 'string') stripRoute = route;
   const line = (ic, title, text, btn, away, cls) => h('div', { class: 'strip ' + cls }, icon(ic), h('div', { class: 'grow' }, h('b', {}, title), h('small', {}, text)), btn, h('button', { class: 'btn icon ghost sm', 'aria-label': t('inst.later'), onclick: away }, icon('x', 'sm')));
   const askBell = stripRoute === 'home' && 'Notification' in window && Notification.permission === 'default' && Date.now() - (+localStorage.getItem('deenora:bellLater') || 0) > 7 * 864e5;
-  const showInstall = stripRoute !== 'settings' && !installed() && !postponed();
+  const showInstall = !['settings', 'quran'].includes(stripRoute) && !installed() && !postponed();
   $('#strip').replaceChildren(...[
     showInstall && line('download', t('inst.title'), t('inst.short'), installButton('btn primary sm'), later, 'phone'),
     askBell && line('bell', t('rem.stripTitle'), t(pushReady() ? 'rem.stripText' : 'rem.stripOpen'), h('a', { class: 'btn primary sm', href: '#/reminders' }, t('rem.stripBtn')), () => { localStorage.setItem('deenora:bellLater', Date.now()); drawStrip(); }, showInstall ? 'desk' : ''),
@@ -181,8 +185,8 @@ async function boot() {
   document.addEventListener('keydown', (e) => {
     if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) && !document.querySelector('.overlay')) { e.preventDefault(); go('search'); }
   });
-  window.addEventListener('online', () => toast(t('common.backOnline')));
-  window.addEventListener('offline', () => toast(t('common.offline')));
+  window.addEventListener('online', () => document.body.classList.contains('reading') || toast(t('common.backOnline')));
+  window.addEventListener('offline', () => document.body.classList.contains('reading') || toast(t('common.offline')));
   onInstall(drawStrip);
   await render();
   // A visit that ended by closing the app is asked about now
