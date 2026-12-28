@@ -5,6 +5,7 @@ import { setLang, t } from './core/i18n.js';
 import { installRipple, toast } from './core/ui.js';
 import { PRIMARY, GROUPS as ALL_GROUPS, sectionOf } from './core/nav.js';
 import { routePaused } from './core/pause.js';
+import { askReading, pending } from './services/readsession.js';
 
 // Paused modules leave the navigation; opening one directly shows a short message.
 const GROUPS = new Proxy(ALL_GROUPS, { get: (g, k) => (Array.isArray(g[k]) ? g[k].filter((i) => !routePaused(i.id)) : g[k]) });
@@ -60,6 +61,8 @@ async function render() {
   let { route, params, query } = parseHash();
   if (!route) { route = state.onboarded ? 'home' : 'welcome'; history.replaceState(null, '', '#/' + route); }
   if (!VIEWS[route] || route === 'paused') route = 'home';
+  // Leaving the Quran: ask how much was read while the page is still open, then continue
+  if (current.route === 'quran' && route !== 'quran' && pending()) { await askReading(); return render(); }
 
   current.destroy?.();
   current = { route, destroy: null };
@@ -163,6 +166,8 @@ async function boot() {
   window.addEventListener('online', () => toast(t('common.backOnline')));
   window.addEventListener('offline', () => toast(t('common.offline')));
   await render();
+  // A visit that ended by closing the app is asked about now
+  if (current.route !== 'quran' && current.route !== 'welcome' && pending()) askReading();
   // Non-critical services after first paint
   setTimeout(async () => {
     (await import('./services/notify.js')).startReminderEngine();

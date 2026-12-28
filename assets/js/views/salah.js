@@ -76,6 +76,6 @@ export async function render() {
 
   loadTimes();
   return h('div', { class: 'page' }, pageHead(t('nav.salah'), t('salah.sub'), h('a', { class: 'btn', href: '#/times' }, icon('clock', 'sm'), t('nav.times'))),
-    h('div', { class: 'grid g2' }, h('section', { class: 'card e2' }, tracker), h('section', { class: 'card' }, cardTitle(t('salah.calendar')), cal),
+    h('div', { class: 'grid g2 lead2' }, h('section', { class: 'card e2' }, tracker), h('section', { class: 'card' }, cardTitle(t('salah.calendar')), cal),
       h('section', { class: 'card' }, cardTitle(t('common.statistics'), segmented([{ value: 7, label: t('range.7') }, { value: 30, label: t('range.30') }, { value: 'year', label: t('range.year') }], 7, (v) => { range = v; stats.refresh(); }, t('common.statistics'))), stats), qada));
 }

@@ -28,5 +28,5 @@ export async function render() {
   const tr = trend(t('ex.minutes'), (k) => exerciseOn(k) || null, { fmt: (v) => num(Math.round(v)) });
   const cal = monthCalendar({ onPick: (k) => { pick = k; list.refresh(); }, cell: (k, el) => { const n = exerciseOn(k); if (n) el.style.background = `rgba(233,169,192,${0.15 + 0.4 * Math.min(1, n / 60)})`; } });
   return h('div', { class: 'page' }, pageHead(t('nav.exercise'), t('ex.sub'), goalButton(t('ex.weekGoal'), () => state.prefs.moveWeekGoal, (v) => { update((s) => { s.prefs.moveWeekGoal = Math.round(v); }); refresh(); }, { max: 10000, unit: t('unit.min') }), h('button', { class: 'btn primary', onclick: () => exerciseForm(null, refresh, pick) }, icon('plus', 'sm'), t('ex.add'))),
-    h('div', { class: 'grid g2', style: { alignItems: 'start' } }, top, tr, list, h('section', { class: 'card' }, cardTitle(t('ex.calendar')), cal)), h('p', { class: 'faint', style: { marginTop: '16px', fontSize: '0.85rem' } }, t('ex.noCalories')));
+    h('div', { class: 'grid g2' }, top, tr, list, h('section', { class: 'card' }, cardTitle(t('ex.calendar')), cal)), h('p', { class: 'faint', style: { marginTop: '16px', fontSize: '0.85rem' } }, t('ex.noCalories')));
 }

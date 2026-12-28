@@ -1,10 +1,9 @@
-// Quran data from the Al Quran Cloud API (api.alquran.cloud, by Islamic Network).
-// Arabic text: the 'quran-uthmani' edition, shown exactly as served — DEENORA never edits verses.
-// Responses are kept in the browser's Cache Storage so surahs you have opened work offline.
+// Arabic: the Tanzil Project's Uthmani text (tanzil.net, version 1.1), kept in the app byte for byte in
+// assets/quran/quran-uthmani.txt. Its checksum is tested on every load; if a single byte differs, no verse is shown.
+// Translations, surah names and recitation: Al Quran Cloud. Opened parts are kept for offline reading.
 
 const API = 'https://api.alquran.cloud/v1';
 const CACHE = 'deenora-quran-v1';
-export const ARABIC_EDITION = 'quran-uthmani';
 export const AUDIO_EDITION = 'ar.alafasy';
 
 /** English translations only, by design. */
@@ -55,41 +54,38 @@ export async function listSurahs() {
   return surahList;
 }
 
-/** Surah with Arabic + translation: { meta, ayahs: [{ n, global, juz, page, ar, tr }] } */
+const SHA = '7f30c647331a61100ebf24a80507dc0fcdd9f2df97f1312b5b2dfcb982a7f326';
+let textJob = null;
+/** Map 'surah:ayah' -> Arabic, exactly as Tanzil publishes it. */
+export function arabic() {
+  return (textJob ||= (async () => {
+    const res = await fetch('assets/quran/quran-uthmani.txt');
+    if (!res.ok) throw new Error('quran text ' + res.status);
+    const buf = await res.arrayBuffer();
+    const sum = [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map((b) => b.toString(16).padStart(2, '0')).join('');
+    if (sum !== SHA) throw new Error('quran text failed its check');
+    const m = new Map();
+    for (const l of new TextDecoder().decode(buf).split('\n')) { const p = l.split('|'); if (p.length === 3) m.set(p[0] + ':' + p[1], p[2]); }
+    if (m.size !== 6236) throw new Error('quran text incomplete');
+    return m;
+  })().catch((e) => { textJob = null; throw e; }));
+}
+/** Joins the English edition to the Arabic by surah and ayah number, never by position. */
+async function join(path, translation, surahOf) {
+  const [ar, j] = await Promise.all([arabic(), getJSON(`${path}/${edition(translation).id}`)]);
+  const ayahs = j.data.ayahs.map((a) => { const s = a.surah || surahOf(j.data), text = ar.get(`${s.number}:${a.numberInSurah}`); if (!text || !a.text) throw new Error('verse missing');
+    return { surah: s.number, surahName: s.englishName, surahEn: s.englishNameTranslation, surahAr: s.name, head: { n: s.number, ar: s.name, en: s.englishName, meaning: s.englishNameTranslation, type: s.revelationType, count: s.numberOfAyahs }, n: a.numberInSurah, global: a.number, juz: a.juz, page: a.page, ar: text, tr: a.text }; });
+  return { data: j.data, ayahs };
+}
 export async function getSurah(n, translation) {
-  translation = edition(translation).id;
-  const j = await getJSON(`/surah/${n}/editions/${ARABIC_EDITION},${translation}`);
-  const [ar, tr] = j.data;
-  return {
-    meta: { number: ar.number, name: ar.name, englishName: ar.englishName, englishNameTranslation: ar.englishNameTranslation, numberOfAyahs: ar.numberOfAyahs, revelationType: ar.revelationType },
-    translationName: edition(translation).name,
-    ayahs: ar.ayahs.map((a, i) => ({ n: a.numberInSurah, global: a.number, juz: a.juz, page: a.page, ar: a.text, tr: tr.ayahs[i]?.text || '' })),
-  };
+  const { data: d, ayahs } = await join(`/surah/${n}`, translation, (x) => x);
+  if (ayahs.length !== d.numberOfAyahs) throw new Error('surah incomplete');
+  return { meta: { number: d.number, name: d.name, englishName: d.englishName, englishNameTranslation: d.englishNameTranslation, numberOfAyahs: d.numberOfAyahs, revelationType: d.revelationType }, translationName: edition(translation).name, ayahs };
 }
-
-/** Juz: list of { surah, n, global, ar, tr } */
-export async function getJuz(n, translation) {
-  translation = edition(translation).id;
-  const [ar, tr] = await Promise.all([getJSON(`/juz/${n}/${ARABIC_EDITION}`), getJSON(`/juz/${n}/${translation}`)]);
-  return ar.data.ayahs.map((a, i) => ({ surah: a.surah.number, surahName: a.surah.englishName, surahAr: a.surah.name, n: a.numberInSurah, global: a.number, page: a.page, ar: a.text, tr: tr.data.ayahs[i]?.text || '' }));
-}
-
-/** Specific ayahs (used by Quranic duas): refs like '2:201' → [{ ref, ar, tr }] */
-export async function getAyahs(refs, translation) {
-  translation = edition(translation).id;
-  return Promise.all(refs.map(async (ref) => {
-    const j = await getJSON(`/ayah/${ref}/editions/${ARABIC_EDITION},${translation}`);
-    return { ref, ar: j.data[0].text, tr: j.data[1].text, surahName: j.data[0].surah.englishName };
-  }));
-}
-
+export const getJuz = async (n, translation) => (await join(`/juz/${n}`, translation)).ayahs;
 export const PAGES = 604;
 /** One page of the standard 604-page Madinah division. */
-export async function getPage(n, translation) {
-  const [ar, tr] = await Promise.all([getJSON(`/page/${n}/${ARABIC_EDITION}`), getJSON(`/page/${n}/${edition(translation).id}`)]);
-  const en = new Map(tr.data.ayahs.map((a) => [a.number, a.text]));
-  return { page: n, juz: ar.data.ayahs[0].juz, ayahs: ar.data.ayahs.map((a) => ({ surah: a.surah.number, surahName: a.surah.englishName, surahEn: a.surah.englishNameTranslation, surahAr: a.surah.name, n: a.numberInSurah, global: a.number, page: n, ar: a.text, tr: en.get(a.number) || '' })) };
-}
+export async function getPage(n, translation) { const { ayahs } = await join(`/page/${n}`, translation); return { page: n, juz: ayahs[0].juz, ayahs }; }
 export const pageOf = async (s, a) => (await getJSON(`/ayah/${s}:${a}`)).data.page;
 
 export const audioURL = (globalAyah) => `https://cdn.islamic.network/quran/audio/128/${AUDIO_EDITION}/${globalAyah}.mp3`;

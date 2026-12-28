@@ -37,7 +37,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   radial-gradient(50vmax 40vmax at -10% 30%, rgba(217, 189, 169, 0.10), transparent 60%),
   radial-gradient(70vmax 60vmax at 50% 120%, rgba(142, 106, 134, 0.22), transparent 60%),
   var(--bg-0); }
-.atmosphere::after { content: ""; position: absolute; inset: 0; opacity: 0.05; background-image: url("../img/lattice.svg"); background-size: 220px; mix-blend-mode: screen; }
+.atmosphere::after { content: ""; position: absolute; inset: 0; opacity: 0.028; background-image: url("../img/lattice.svg"); background-size: 220px; mix-blend-mode: screen; }
 :root[data-theme="pearl"] .atmosphere { background:
   radial-gradient(60vmax 50vmax at 85% -10%, rgba(233, 169, 192, 0.45), transparent 60%),
   radial-gradient(50vmax 40vmax at -10% 30%, rgba(217, 189, 169, 0.35), transparent 60%),

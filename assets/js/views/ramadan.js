@@ -26,9 +26,9 @@ function moonCard(R) {
   const save = (start, eid) => { update((s) => { const m = s.prefs.hijriStarts; if (start === base && eid === calcEid) { delete m[sk]; delete m[ek]; } else { m[sk] = start; m[ek] = eid; } }); toast(t('common.saved')); window.DEENORA.refreshAll(); };
   const pick = (label, val, opts, fn) => h('label', { class: 'field' }, h('span', {}, label), h('select', { class: 'select', onchange: (e) => fn(e.target.value) }, opts.map((k) => h('option', { value: k, selected: k === val }, fmt(k) + (k === (label === t('ram.first') ? base : calcEid) ? ` (${t('ram.calculated')})` : '')))));
   const starts = [...new Set([-2, -1, 0, 1, 2].map((i) => addDays(base, i)).concat(R.start))].sort();
-  return h('section', { class: 'card', style: { marginBottom: '16px' } }, cardTitle(t('ram.moonTitle'), (set[sk] || set[ek]) && h('button', { class: 'btn sm', onclick: () => save(base, calcEid) }, t('ram.useCalc'))), h('p', { class: 'muted', style: { marginBottom: '14px' } }, t('ram.moon')),
+  return h('details', { class: 'card fold', open: !!(set[sk] || set[ek]), style: { marginBottom: '16px' } }, h('summary', {}, h('b', {}, t('ram.moonTitle')), h('span', { class: 'muted' }, t('ram.moonAsk'))), h('p', { class: 'muted', style: { marginBottom: '14px' } }, t('ram.moon')),
     h('div', { class: 'grid g2' }, pick(t('ram.first'), R.start, starts, (v) => save(v, [29, 30].includes(diffDays(v, calcEid)) ? calcEid : addDays(v, diffDays(v, calcEid) < 29 ? 29 : 30))),
-      pick(t('ram.eid'), R.eid, [29, 30].map((x) => addDays(R.start, x)), (v) => save(R.start, v))));
+      pick(t('ram.eid'), R.eid, [29, 30].map((x) => addDays(R.start, x)), (v) => save(R.start, v))), (set[sk] || set[ek]) && h('button', { class: 'btn sm', style: { marginTop: '14px' }, onclick: () => save(base, calcEid) }, t('ram.useCalc')));
 }
 export async function render() {
   const R = ramadanInfo(), today = todayKey(), Y = String(R.year);
@@ -46,5 +46,5 @@ export async function render() {
   const moon = moonCard(R);
   const left = R.now ? diffDays(today, R.eid) : diffDays(today, R.start);
   return h('div', { class: 'page' }, pageHead(t('nav.ramadan'), `${num(R.year, { useGrouping: false })} · ${fmtDate(R.start, { day: 'numeric', month: 'long' })} – ${fmtDate(addDays(R.eid, -1), { day: 'numeric', month: 'long', year: 'numeric' })}`),
-    moon, h('div', { class: 'grid g2', style: { alignItems: 'start' } }, h('section', { class: 'card rose' }, h('p', { class: 'eyebrow' }, t(R.now ? 'ram.toEid' : 'ram.toRamadan')), h('div', { class: 'display num', style: { fontSize: '3.4rem', lineHeight: 1.1, margin: '6px 0 16px' } }, t('ram.daysN', { n: left })), times), day, h('section', { class: 'card' }, cardTitle(t('ram.calendar')), grid), h('section', { class: 'card' }, cardTitle(t('common.statistics')), st), h('section', { class: 'card' }, cardTitle(t('ram.duas')), h('div', { class: 'rows' }, DUAS_.map(getDua).map((d) => h('a', { class: 'row', href: '#/dua/' + d.id }, icon('duas'), h('span', { class: 'grow' }, d.ti)))))));
+    moon, h('div', { class: 'grid g2' }, h('section', { class: 'card rose' }, h('p', { class: 'eyebrow' }, t(R.now ? 'ram.toEid' : 'ram.toRamadan')), h('div', { class: 'display num', style: { fontSize: '3.4rem', lineHeight: 1.1, margin: '6px 0 16px' } }, t('ram.daysN', { n: left })), times), day, h('section', { class: 'card' }, cardTitle(t('ram.calendar')), grid), h('section', { class: 'card' }, cardTitle(t('common.statistics')), st), h('section', { class: 'card' }, cardTitle(t('ram.duas')), h('div', { class: 'rows' }, DUAS_.map(getDua).map((d) => h('a', { class: 'row', href: '#/dua/' + d.id }, icon('duas'), h('span', { class: 'grow' }, d.ti)))))));
 }

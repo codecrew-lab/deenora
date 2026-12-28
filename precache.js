@@ -34,6 +34,7 @@ self.PRECACHE = [
  "assets/js/services/prayer.js",
  "assets/js/services/qibla.js",
  "assets/js/services/quran.js",
+ "assets/js/services/readsession.js",
  "assets/js/services/search.js",
  "assets/js/services/sync.js",
  "assets/js/views/book.js",
@@ -49,6 +50,7 @@ self.PRECACHE = [
  "assets/js/views/landing.js",
  "assets/js/views/learn.js",
  "assets/js/views/mood.js",
+ "assets/js/views/mushaf.js",
  "assets/js/views/myday.js",
  "assets/js/views/onboarding.js",
  "assets/js/views/paused.js",
@@ -65,5 +67,6 @@ self.PRECACHE = [
  "assets/js/views/tasks.js",
  "assets/js/views/times.js",
  "assets/js/views/walking.js",
- "assets/js/views/water.js"
+ "assets/js/views/water.js",
+ "assets/quran/quran-uthmani.txt"
 ];

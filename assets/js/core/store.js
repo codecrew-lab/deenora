@@ -6,7 +6,7 @@ const listeners = new Set();
 
 export const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 export const DASHBOARD_SECTIONS = ['next', 'today', 'lifestyle', 'water', 'move', 'sleep', 'mood', 'habits', 'tasks', 'goals', 'quran', 'dhikr', 'dua', 'week', 'quick'];
-export const DASHBOARD_DEFAULT_HIDDEN = ['sleep', 'goals', 'week'];
+export const DASHBOARD_DEFAULT_HIDDEN = ['lifestyle', 'move', 'sleep', 'mood', 'habits', 'goals', 'dhikr', 'week', 'quick'] /* a short home page; Customise brings any of these back */;
 
 function defaults() {
   return {

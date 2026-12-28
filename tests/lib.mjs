@@ -9,4 +9,4 @@ export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 export function watch(page, errs) { page.on('pageerror', (e) => errs.push('PAGE ' + e.message)); page.on('console', (m) => { if (['error', 'warn'].includes(m.type())) errs.push('CONSOLE ' + m.text().slice(0, 300)); }); }
 /** Fresh profile with a city chosen */
 export async function seed(page, extra = {}) { await page.goto(BASE); await page.evaluate((c, x) => { localStorage.clear(); localStorage.setItem('deenora:v1', JSON.stringify({ onboarded: true, location: c, ...x })); }, CITY, extra); await page.reload(); await wait(900); }
-export async function open(page, r) { await page.evaluate((x) => { location.hash = '#/' + x; }, r); await wait(500); for (let i = 0; i < 40 && await page.$('#main .loader'); i++) await wait(200); await wait(150); }
+export async function open(page, r) { if (!/^quran/.test(r)) await page.evaluate(() => localStorage.removeItem('deenora:reading')); /* the reading question has its own test */ await page.evaluate((x) => { location.hash = '#/' + x; }, r); await wait(500); for (let i = 0; i < 40 && await page.$('#main .loader'); i++) await wait(200); await wait(150); }
