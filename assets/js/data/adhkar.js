@@ -17,5 +17,6 @@ export const ADHKAR_SETS = {
   morning: ['ayat-kursi', 'mu-awwidhat', 'asbahna-mulk', 'bika-asbahna', 'sayyid-istighfar', 'la-yadurru', 'afw-afiyah', 'ya-hayyu', 'hasbiyallah'],
   evening: ['ayat-kursi', 'mu-awwidhat', 'asbahna-mulk', 'bika-asbahna', 'sayyid-istighfar', 'la-yadurru', 'afw-afiyah', 'kalimat-tammat', 'hasbiyallah'],
   sleep: ['bismika-amutu', 'aslamtu-nafsi', 'qini-adhabak', 'ayat-kursi', 'baqarah-end', 'mu-awwidhat'],
-  'after-salah': ['after-salah', 'ainni-ala-dhikrik', 'ayat-kursi'],
+  // 33 + 33 + 33 and the tahlil once to complete a hundred: Sahih Muslim 597
+  'after-salah': ['after-salah', 'ainni-ala-dhikrik', ['subhanallah', 33], ['alhamdulillah', 33], ['allahuakbar', 33], ['tahlil', 1], 'ayat-kursi'],
 };

@@ -101,39 +101,19 @@ export function barChart(rows, { goal, fmt = (v) => num(v), label = '', height =
   const max = Math.max(goal || 0, ...rows.map((r) => r.value || 0)) || 1;
   const step = W / n, bw = Math.min(30, step * 0.62), showVals = values ?? n <= 8;
   const s = svg('svg', { class: 'chart', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `${label}: ${rows.map((r) => `${r.label} ${r.value == null ? t('common.noRecord') : fmt(r.value)}`).join(', ')}` });
-  s.append(svg('line', { x1: 0, x2: W, y1: base, y2: base, stroke: 'var(--glass-border)' }));
+  s.append(svg('line', { x1: 0, x2: W, y1: base, y2: base, stroke: 'var(--line)' }));
   if (goal) { const y = base - (goal / max) * (base - top); s.append(svg('line', { class: 'goal', x1: 0, x2: W, y1: y, y2: y })); }
   rows.forEach((r, i) => {
     const x = i * step + (step - bw) / 2;
     if (r.value) {
       const bh = Math.max(3, (r.value / max) * (base - top));
       // Solid fill: an objectBoundingBox gradient would vary per bar and read as data
-      const b = svg('rect', { x, y: base - bh, width: bw, height: bh, rx: Math.min(6, bw / 2), fill: 'var(--rose)' });
+      const b = svg('rect', { x, y: base - bh, width: bw, height: bh, rx: Math.min(6, bw / 2), fill: 'var(--accent)' });
       b.append(Object.assign(document.createElementNS('http://www.w3.org/2000/svg', 'title'), { textContent: `${r.label}: ${fmt(r.value)}` }));
       s.append(b);
       if (showVals) { const tx = svg('text', { class: 'val', x: x + bw / 2, y: base - bh - 5, 'text-anchor': 'middle' }); tx.textContent = fmt(r.value); s.append(tx); }
     }
     if (n <= 12 || i % Math.ceil(n / 8) === 0) { const tx = svg('text', { x: x + bw / 2, y: H - 5, 'text-anchor': 'middle' }); tx.textContent = r.label; s.append(tx); }
-  });
-  return s;
-}
-
-/** Line with gaps where nothing was recorded. */
-export function lineChart(rows, { min = 1, max = 5, label = '', fmt = (v) => num(v), height = 140 } = {}) {
-  const W = 420, H = height, base = H - 22, top = 12, step = W / rows.length;
-  const s = svg('svg', { class: 'chart', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `${label}: ${rows.map((r) => `${r.label} ${r.value == null ? t('common.noRecord') : fmt(r.value)}`).join(', ')}` });
-  let prev = null;
-  rows.forEach((r, i) => {
-    const x = i * step + step / 2;
-    if (r.value != null) {
-      const y = base - ((r.value - min) / (max - min || 1)) * (base - top);
-      if (prev) s.append(svg('line', { class: 'line', x1: prev[0], y1: prev[1], x2: x, y2: y }));
-      prev = [x, y];
-      const c = svg('circle', { class: 'pt', cx: x, cy: y, r: 4 });
-      c.append(Object.assign(document.createElementNS('http://www.w3.org/2000/svg', 'title'), { textContent: `${r.label}: ${fmt(r.value)}` }));
-      s.append(c);
-    } else prev = null;
-    if (rows.length <= 12 || i % Math.ceil(rows.length / 8) === 0) { const tx = svg('text', { x, y: H - 5, 'text-anchor': 'middle' }); tx.textContent = r.label; s.append(tx); }
   });
   return s;
 }
@@ -174,17 +154,3 @@ export function live(fn, tag = 'div', attrs = {}) {
 }
 
 export const dayField = (value = todayKey()) => ({ k: 'day', label: t('common.date'), type: 'date', value, max: todayKey(), required: true });
-/** Goal editor used by every tracker. get()/set(v) work in the user's own unit. */
-export function goalButton(label, get, set, { min = 1, max = 100000, unit = '', hint } = {}) {
-  return h('button', { class: 'btn sm', onclick: async () => { const v = await formModal({ title: label, fields: [{ k: 'g', label: unit ? `${label} (${unit})` : label, type: 'number', min, max, value: get(), required: true, hint }] }); if (v) set(v.g); } }, icon('target', 'sm'), label);
-}
-/** Week / month switch around a bar chart. valueOf(dayKey) -> number | null */
-export function trend(title, valueOf, { goal, fmt, extra } = {}) {
-  let n = 7;
-  const body = live(() => { const days = lastDays(n), vals = days.map(valueOf), rec = vals.filter((v) => v != null); return [
-    barChart(days.map((k, i) => ({ label: n === 7 ? dowName(weekday(k)) : num(parseKey(k).d), value: vals[i] })), { goal: goal?.(), fmt, label: title }),
-    h('p', { class: 'muted', style: { fontSize: '0.85rem', marginTop: '8px' } }, rec.length ? t('common.avgLine', { v: (fmt || num)(rec.reduce((a, b) => a + b, 0) / rec.length), n: rec.length }) : t('common.nothingYet')), extra?.(days)]; });
-  const el = h('section', { class: 'card' }, cardTitle(title, segmented([{ value: 7, label: t('range.7') }, { value: 30, label: t('range.30') }], 7, (v) => { n = v; body.refresh(); }, title)), body);
-  el.refresh = body.refresh;
-  return el;
-}

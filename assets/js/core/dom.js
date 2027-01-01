@@ -110,6 +110,11 @@ const ICONS = {
   drag: 'M9 6h.01 M15 6h.01 M9 12h.01 M15 12h.01 M9 18h.01 M15 18h.01',
   up: 'M12 19V5 M6 11l6-6 6 6',
   down: 'M12 5v14 M18 13l-6 6-6-6',
+  hifz: 'M12 6.5C10 5 7.3 4.4 3.5 4.5v14c3.8-.1 6.5.5 8.5 2 2-1.5 4.7-2.1 8.5-2v-5 M12 6.5v14 M12 6.5c1-.8 2.2-1.300 3.500-1.600 M15.500 9l2.200 2.200L22 6.800',
+  sliders: 'M4 7h9 M17 7h3 M13 5v4 M4 12h3 M11 12h9 M7 10v4 M4 17h11 M19 17h1 M15 15v4',
+  scroll: 'M6 6l6 6 6-6 M6 12l6 6 6-6',
+  next: 'M6 5l9 7-9 7z M18.500 5v14',
+  prev: 'M18 5l-9 7 9 7z M5.500 5v14',
   eye: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
   eyeOff: 'M3 3l18 18 M10.6 5.6A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.7 3.4 M6.6 6.6C4 8.3 2.5 12 2.5 12S6 18.5 12 18.5c1.6 0 3-.4 4.2-1',
 };
@@ -122,26 +127,19 @@ export function icon(name, cls = '') {
 }
 
 /** DEENORA mark: a pointed arch drawn as two arcs meeting above a still horizon, inside a soft ring. */
-let markN = 0;
 export function brandMark(cls = 'mark') {
-  const id = 'dmG' + (++markN), fill = `url(#${id})`; // unique: a gradient inside a hidden element cannot paint others
+  const gold = 'var(--gold)';
   return svg('svg', { class: cls, viewBox: '0 0 48 48', 'aria-hidden': 'true' },
-    svg('defs', {},
-      svg('linearGradient', { id, x1: '0', y1: '0', x2: '1', y2: '1' },
-        svg('stop', { offset: '0', 'stop-color': '#FFF5F7' }),
-        svg('stop', { offset: '0.5', 'stop-color': '#F4C8D7' }),
-        svg('stop', { offset: '1', 'stop-color': '#D9BDA9' }))),
-    svg('circle', { cx: 24, cy: 24, r: 22, fill: 'none', stroke: fill, 'stroke-opacity': '0.35', 'stroke-width': 1.2 }),
-    svg('path', { d: 'M14 36V22.5C14 15.5 19 11 24 7c5 4 10 8.5 10 15.5V36', fill: 'none', stroke: fill, 'stroke-width': 2.2, 'stroke-linecap': 'round' }),
-    svg('path', { d: 'M19 36V24.5c0-3.6 2.2-6.3 5-8.6 2.8 2.3 5 5 5 8.6V36', fill: fill, 'fill-opacity': '0.22', stroke: fill, 'stroke-width': 1.4 }),
-    svg('path', { d: 'M10 36h28', stroke: fill, 'stroke-width': 2.2, 'stroke-linecap': 'round' }));
+    svg('path', { d: 'M14 36V22.5C14 15.5 19 11 24 7c5 4 10 8.5 10 15.5V36', fill: 'none', stroke: 'currentColor', 'stroke-width': 2.4, 'stroke-linecap': 'round' }),
+    svg('path', { d: 'M19 36V24.5c0-3.6 2.2-6.3 5-8.6 2.8 2.3 5 5 5 8.6V36', fill: 'none', stroke: gold, 'stroke-width': 1.8 }),
+    svg('path', { d: 'M9 37h30', stroke: 'currentColor', 'stroke-width': 2.4, 'stroke-linecap': 'round' }));
 }
 
 export function wordmark(size = '') {
   return h('span', { class: `wordmark ${size}`.trim() }, brandMark(), h('span', { class: 'type' }, 'DEENORA'));
 }
 
-/** Progress ring (0..1). Gradient defs are injected once in index.html. */
+/** Progress ring (0..1). */
 export function ring(p, label, size = 64, w = 6) {
   const r = (size - w) / 2, c = 2 * Math.PI * r;
   const bar = svg('circle', { class: 'bar', cx: size / 2, cy: size / 2, r, 'stroke-dasharray': c, 'stroke-dashoffset': c });

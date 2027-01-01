@@ -46,8 +46,15 @@ function settingsKey(loc) {
 
 const inflight = new Map();
 
-/** Month timetable: { days: { 'YYYY-MM-DD': {fajr,...} }, source, tz } */
+/** A month with the user's own minute adjustments applied (the saved timetable is never changed) */
 export async function getMonth(y, m) {
+  const mo = await rawMonth(y, m), adj = state.prefs.adjust || {};
+  if (!Object.values(adj).some(Boolean)) return mo;
+  const move = (hm, n) => { if (!hm || !n) return hm; const [h, i] = hm.split(':').map(Number), x = (h * 60 + i + n + 1440) % 1440; return `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`; };
+  return { ...mo, adjusted: true, days: Object.fromEntries(Object.entries(mo.days).map(([k, d]) => [k, Object.fromEntries(Object.entries(d).map(([p, v]) => [p, move(v, adj[p])]))])) };
+}
+/** Month timetable: { days: { 'YYYY-MM-DD': {fajr,...} }, source, tz } */
+async function rawMonth(y, m) {
   const loc = state.location;
   if (!loc) throw new Error('no-location');
   const ck = `pt:${settingsKey(loc)}:${y}-${m}`;

@@ -1,5 +1,5 @@
 // Offline support. Own files: network first (3s limit), then the saved copy, so updates arrive at once.
-const V = 'deenora-app-v1';
+const V = 'deenora-app-v2';
 importScripts('precache.js');
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(self.PRECACHE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => /^deenora-(app|fonts)-/.test(k) && k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });

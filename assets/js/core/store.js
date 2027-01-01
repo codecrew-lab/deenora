@@ -1,23 +1,23 @@
-// DEENORA state + persistence. Everything personal lives on this device in localStorage
-// unless the user signs in to sync (see services/sync.js).
+// DEENORA state + persistence. Everything personal lives on this device, in IndexedDB (core/db.js),
+// unless the user signs in to sync (see services/sync.js). If the app closes in the middle of a save, the newest copy waits in
+// localStorage ("journal") and is taken over on the next start; that is also how records from older versions move across.
+import { dbRead, dbWrite, dbReady } from './db.js';
 
-const KEY = 'deenora:v1';
+const KEY = 'deenora:v1', LOOK = 'deenora:look';
 const listeners = new Set();
 
 export const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
-export const DASHBOARD_SECTIONS = ['next', 'today', 'quran', 'dua', 'tasks', 'water', 'dhikr', 'week', 'habits', 'goals', 'mood', 'sleep', 'move', 'lifestyle', 'quick'];
-const OLD_ORDER = 'next,today,lifestyle,water,move,sleep,mood,habits,tasks,goals,quran,dhikr,dua,week,quick';
-export const DASHBOARD_DEFAULT_HIDDEN = ['lifestyle', 'move', 'sleep', 'mood', 'habits', 'goals', 'dhikr', 'week', 'quick'] /* a short home page; Customise brings any of these back */;
-
 function defaults() {
   return {
     version: 1,
     onboarded: false,
     profile: { name: '', gender: '' }, // gender: '' not asked yet | female | male | none (prefer not to say)
     prefs: {
-      lang: 'en', theme: 'rose', method: null, school: 0, highLat: 3,
-      translation: 'en.sahih', readEnglish: true, arabicScale: 1, bookView: 'both', hijriAdjust: 0, hijriStarts: {}, hijriLive: true, clock: '12',
-      sound: false, haptics: true, dashboard: [...DASHBOARD_SECTIONS], hidden: [...DASHBOARD_DEFAULT_HIDDEN],
+      lang: 'en', theme: 'auto', adjust: {}, // adjust: prayer -> minutes
+      reciter: 'ar.alafasy', quranView: 'pages', tajweed: true, wordTap: true, scrollSpeed: 2, tafsir: 'ar.muyassar', awake: true,
+      adhkar: { tl: true, en: true }, method: null, school: 0, highLat: 3,
+      translation: 'en.sahih', arabicScale: 1, hijriAdjust: 0, hijriStarts: {}, hijriLive: true, clock: '12',
+      sound: false, haptics: true,
       // hijriStarts: 'year-month' -> first day, set by the user after a local moon sighting
       goals: { quranAyahs: 10, dhikr: 100 },
       // Personal wellness targets — the user's own, never presented as medical advice
@@ -29,10 +29,13 @@ function defaults() {
     prayers: {},    // 'YYYY-MM-DD' -> { fajr: { s: 'done'|'late'|'missed', n?: note, t: ts } }
     qada: { enabled: false, fajr: { owed: 0, made: 0 }, dhuhr: { owed: 0, made: 0 }, asr: { owed: 0, made: 0 }, maghrib: { owed: 0, made: 0 }, isha: { owed: 0, made: 0 } },
     duas: { saved: [], recent: [], collections: [] },
-    quran: { bookmarks: [], last: null, log: {}, recent: [], page: null, pageMarks: [] }, // log: date -> ayahs read; page = place in book mode
-    dhikr: { counts: {}, log: {}, history: [], custom: [], active: 'subhanallah' },
+    quran: { bookmarks: [], last: null, log: {}, recent: [], page: null, pageMarks: [], notes: {} }, // log: date -> ayahs read; notes: 'surah:ayah' -> text
+    dhikr: { counts: {}, log: {}, history: [], custom: [], active: 'subhanallah', sets: {} }, // sets: day -> set -> dua id -> times said
+    sunnah: {},     // 'YYYY-MM-DD' -> { rawatibFajr: true, witr: true, ... } voluntary prayers the user chose to record
+    // marks: surah -> one digit per ayah (0 not memorised, 1 weak, 2 needs revision, 3 strong). Personal learning notes, nothing more.
+    hifz: { ready: false, path: 'student', minutes: null, marks: {}, sessions: [], mistakes: [], plans: [] },
     ramadan: {},    // hijriYear -> { days: { 'YYYY-MM-DD': 'fasted'|'missed'|'excused' }, notes, goals } — by real date, so a moon-sighting change never moves a record
-    // Spiritual extras
+    // Kept from earlier versions so nothing anyone recorded is lost; still exported and synced, no longer shown
     deeds: [],      // { id, day, text, at }
     sadaqah: [],    // { id, day, amount, currency, note, at }  (private, never shown on dashboard)
     // Wellness — each list is the single source of truth for its feature
@@ -56,13 +59,7 @@ function defaults() {
         { id: 'morning', cat: 'spiritual', time: '07:00', on: false, days: [0, 1, 2, 3, 4, 5, 6] },
         { id: 'evening', cat: 'spiritual', time: '17:30', on: false, days: [0, 1, 2, 3, 4, 5, 6] },
         { id: 'quran', cat: 'spiritual', time: '20:00', on: false, days: [0, 1, 2, 3, 4, 5, 6] },
-        { id: 'dua', cat: 'spiritual', time: '09:00', on: false, days: [0, 1, 2, 3, 4, 5, 6] },
-        { id: 'water', cat: 'wellness', time: '10:00', on: false, days: [0, 1, 2, 3, 4, 5, 6], every: 120, until: '20:00' },
-        { id: 'exercise', cat: 'wellness', time: '18:00', on: false, days: [1, 3, 5] },
-        { id: 'sleep', cat: 'wellness', time: '22:30', on: false, days: [0, 1, 2, 3, 4, 5, 6] },
-        { id: 'mood', cat: 'wellness', time: '21:00', on: false, days: [0, 1, 2, 3, 4, 5, 6] },
-        { id: 'study', cat: 'growth', time: '16:00', on: false, days: [0, 1, 2, 3, 4] },
-        { id: 'reading', cat: 'growth', time: '21:30', on: false, days: [0, 1, 2, 3, 4, 5, 6] },
+        { id: 'hifz', cat: 'spiritual', time: '18:00', on: false, days: [0, 1, 2, 3, 4, 5, 6] },
       ],
     },
     search: { recent: [] },
@@ -80,30 +77,34 @@ function merge(base, saved) {
   return out;
 }
 
-function load() {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return defaults();
-    const s = merge(defaults(), JSON.parse(raw));
-    if (s.prefs.dashboard.join() === OLD_ORDER) s.prefs.dashboard = [...DASHBOARD_SECTIONS]; // never rearranged by the user: take the better order
-    // keep dashboard list complete if new sections ship later
-    for (const sec of DASHBOARD_SECTIONS) if (!s.prefs.dashboard.includes(sec)) s.prefs.dashboard.push(sec);
-    s.prefs.dashboard = s.prefs.dashboard.filter((x) => DASHBOARD_SECTIONS.includes(x));
-    return s;
-  } catch { return defaults(); }
+const OLD_THEMES = { rose: 'auto', pearl: 'light' };
+function tidy(saved) {
+  const s = merge(defaults(), saved);
+  s.prefs.theme = OLD_THEMES[s.prefs.theme] || s.prefs.theme;
+  for (const it of defaults().reminders.items) if (!s.reminders.items.some((x) => x.id === it.id)) s.reminders.items.push(it);
+  return s;
 }
-
-export const state = load();
-
-let saveTimer = 0;
-function persist() {
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    saveTimer = 0;
-    try { localStorage.setItem(KEY, JSON.stringify(state)); }
-    catch (e) { console.warn('DEENORA: could not save', e); }
-  }, 120);
+const journal = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
+async function load() {
+  const kept = await dbRead(), wait = journal();
+  const newest = wait && (!kept || !wait.updatedAt || wait.updatedAt >= (kept.updatedAt || 0)) ? wait : kept;
+  return { s: newest ? tidy(newest) : defaults(), moved: newest === wait && !!wait };
 }
+const first = await load();
+export const state = first.s;
+
+let saveTimer = 0, version = 0, journalled = 0;
+function writeJournal() { try { localStorage.setItem(KEY, JSON.stringify(state)); journalled = version; } catch (e) { console.warn('DEENORA: could not save', e); } }
+/** The few things needed before the first paint (boot.js) */
+function look() { try { localStorage.setItem(LOOK, JSON.stringify({ theme: state.prefs.theme, arabicScale: state.prefs.arabicScale })); } catch { /* full */ } }
+async function save() {
+  saveTimer = 0; look();
+  if (!dbReady()) return writeJournal(); // private windows without IndexedDB
+  const v = version;
+  if (await dbWrite(state)) { if (journalled <= v) localStorage.removeItem(KEY); } else writeJournal();
+}
+function persist() { version++; clearTimeout(saveTimer); saveTimer = setTimeout(save, 120); }
+if (first.moved) persist();
 
 /** Mutate state through this so listeners and persistence run. */
 export function update(fn, { silent = false, sync = true } = {}) {
@@ -114,17 +115,17 @@ export function update(fn, { silent = false, sync = true } = {}) {
 }
 export function subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 /** Write a waiting change now: before a sync is recorded, and when the app is closed or hidden. */
-export function flush() { if (!saveTimer) return; clearTimeout(saveTimer); saveTimer = 0; try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { console.warn('DEENORA: could not save', e); } }
+export function flush() { if (!saveTimer) return; clearTimeout(saveTimer); writeJournal(); save(); }
 if (typeof addEventListener === 'function') { addEventListener('pagehide', flush); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); }); }
 
 export function replaceAll(next) {
-  const fresh = merge(defaults(), next || {});
+  const fresh = tidy(next || {});
   for (const k of Object.keys(state)) delete state[k];
   Object.assign(state, fresh);
   persist(); flush();
   for (const l of listeners) l(state);
 }
-export function resetAll() { replaceAll(defaults()); localStorage.removeItem(KEY); }
+export function resetAll() { replaceAll(defaults()); }
 export function exportJSON() { return JSON.stringify({ app: 'DEENORA', exportedAt: new Date().toISOString(), data: state }, null, 2); }
 
 // ---- small cache (API responses), separate key space so exports stay small ----

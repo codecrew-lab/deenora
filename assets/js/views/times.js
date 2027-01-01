@@ -1,7 +1,7 @@
 // Prayer times for the chosen city: next prayer, today's schedule, month timetable, settings.
 import { h, icon, clear } from '../core/dom.js';
 import { t, num } from '../core/i18n.js';
-import { state, update } from '../core/store.js';
+import { state, update, PRAYERS } from '../core/store.js';
 import { fmtCountdown, fmtDate, fmtHijri, fmtHM, parseKey, todayKey } from '../core/time.js';
 import { loader, notice } from '../core/ui.js';
 import { pageHead, cardTitle } from '../core/widgets.js';
@@ -9,6 +9,7 @@ import { getSchedule, getMonth, polarOn, METHODS, activeMethod } from '../servic
 import { needCity, openCityDialog } from './onboarding.js';
 import { placeLabel } from '../services/geo.js';
 
+let adjOpen = false;
 const ORDER = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
 export const polarNote = (s) => notice(t('times.polar.' + s.polar, { c: state.location.name }), 'warn');
 export const sourceNote = (s) => t('times.src.' + s.source, { m: s.method });
@@ -25,19 +26,20 @@ export async function render() {
     clearInterval(timer);
     clear(box).append(pageHead(t('nav.times'), t('times.sub')));
     if (!state.location) { box.append(h('div', { class: 'card' }, needCity(draw))); return; }
-    const top = h('section', { class: 'card rose e2' }, loader()), table = h('section', { class: 'card' }, loader());
+    const top = h('section', { class: 'card' }, loader()), table = h('section', { class: 'card' }, loader());
     const sel = (label, val, opts, fn) => h('label', { class: 'field' }, h('span', {}, label), h('select', { class: 'select', onchange: (e) => { fn(+e.target.value); draw(); } }, opts.map((o) => h('option', { value: o.value, selected: o.value === val }, o.label))));
     box.append(h('div', { class: 'stack' }, top,
       h('section', { class: 'card' }, cardTitle(t('times.settings')), h('div', { class: 'grid g2' },
         h('div', { class: 'field' }, h('span', {}, t('onb.city')), h('button', { class: 'btn', onclick: () => openCityDialog(draw) }, icon('pin', 'sm'), placeLabel(state.location))),
         sel(t('set.method'), activeMethod(), METHODS.map((m) => ({ value: m.id, label: m.name })), (v) => update((s) => { s.prefs.method = v; })),
         sel(t('set.school'), state.prefs.school, [0, 1].map((v) => ({ value: v, label: t('school.' + v) })), (v) => update((s) => { s.prefs.school = v; })),
-        sel(t('set.highLat'), state.prefs.highLat, [3, 1, 2].map((v) => ({ value: v, label: t('highLat.' + v) })), (v) => update((s) => { s.prefs.highLat = v; })))), table));
+        sel(t('set.highLat'), state.prefs.highLat, [3, 1, 2].map((v) => ({ value: v, label: t('highLat.' + v) })), (v) => update((s) => { s.prefs.highLat = v; }))),
+        h('details', { class: 'fold', open: adjOpen, ontoggle: (e) => { adjOpen = e.target.open; }, style: { borderTop: '1px solid var(--line)', marginTop: '16px' } }, h('summary', {}, h('b', {}, t('times.adjust')), Object.values(state.prefs.adjust).some(Boolean) ? h('span', { class: 'badge' }, t('times.adjusted')) : null), h('p', { class: 'muted small' }, t('times.adjustText')), PRAYERS.map((p) => { const v = state.prefs.adjust[p] || 0, mv = (d) => { update((s) => { const n = Math.min(60, Math.max(-60, v + d)); if (n) s.prefs.adjust[p] = n; else delete s.prefs.adjust[p]; }); draw(); }; return h('div', { class: 'set-row' }, h('div', { class: 'grow' }, t('prayer.' + p)), h('div', { class: 'step' }, h('button', { class: 'btn icon sm', 'aria-label': `${t('times.earlier')}: ${t('prayer.' + p)}`, onclick: () => mv(-1) }, icon('minus', 'sm')), h('b', { class: 'num' }, t('times.min', { m: (v > 0 ? '+' : '') + v })), h('button', { class: 'btn icon sm', 'aria-label': `${t('times.later')}: ${t('prayer.' + p)}`, onclick: () => mv(1) }, icon('plus', 'sm')))); }))), table));
     try {
       const s = await getSchedule();
       const count = h('div', { class: 'count num', role: 'timer' });
       if (!s.next) clear(top).append(polarNote(s));
-      else clear(top).append(h('p', { class: 'eyebrow' }, t('dash.next')), h('div', { class: 'next-card', style: { minHeight: 0 } }, h('div', {}, h('div', { class: 'name' }, t('prayer.' + s.next.key)), count)), timeStrip(s), h('p', { class: 'faint', style: { fontSize: '0.8rem', marginTop: '12px' } }, sourceNote(s), ` · ${s.tz}`));
+      else clear(top).append(h('p', { class: 'eyebrow' }, t('dash.next')), h('div', { class: 'next-line' }, h('div', { class: 'name' }, t('prayer.' + s.next.key)), count), timeStrip(s), h('p', { class: 'faint', style: { fontSize: '0.8rem', marginTop: '12px' } }, sourceNote(s), ` · ${s.tz}`));
       const tickFn = () => { const ms = s.next.at - Date.now(); if (ms <= 0) return draw(); count.textContent = fmtCountdown(ms); };
       if (s.next) { tickFn(); timer = setInterval(tickFn, 1000); }
       let { y, m } = parseKey(s.dayKey);

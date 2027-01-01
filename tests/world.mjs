@@ -5,7 +5,7 @@ const b = await launch(), p = await b.newPage(), errs = []; watch(p, errs); awai
 await seed(p); let bad = 0; const say = (ok, ...x) => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', ...x); };
 for (const [q, cc] of CITIES) {
   const r = await p.evaluate(async (q, cc) => {
-    const geo = await import('/assets/js/services/geo.js'), pr = await import('/assets/js/services/prayer.js');
+    const geo = await import(new URL('assets/js/services/geo.js', document.baseURI)), pr = await import(new URL('assets/js/services/prayer.js', document.baseURI));
     const c = (await geo.searchCities(q)).find((x) => x.cc === cc); if (!c) return { fail: 'city not found' };
     window.DEENORA.update((s) => { s.location = c; });
     const O = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'], out = { tz: c.tz, bad: [], polar: 0, late: 0 };

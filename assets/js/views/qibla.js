@@ -20,9 +20,9 @@ export async function render() {
     if (dist < 5) { box.append(h('div', { class: 'card' }, notice(t('qibla.inMakkah')), h('button', { class: 'btn', style: { marginTop: '12px' }, onclick: () => openCityDialog(draw) }, t('common.change')))); return; }
     const q = qiblaBearing(lat, lng);
     const dial = svg('svg', { class: 'dial', viewBox: '0 0 200 200', 'aria-hidden': 'true' });
-    for (let a = 0; a < 360; a += 10) dial.append(svg('line', { x1: 100, x2: 100, y1: 6, y2: a % 90 ? (a % 30 ? 10 : 14) : 18, stroke: a % 90 ? 'var(--text-3)' : 'var(--champagne)', 'stroke-width': a % 90 ? 0.8 : 1.6, transform: `rotate(${a} 100 100)` }));
-    ['n', 'e', 's', 'w'].forEach((d, i) => { const x = svg('text', { x: 100, y: 32, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 600, fill: d === 'n' ? 'var(--rose)' : 'var(--text-2)', transform: `rotate(${i * 90} 100 100)` }); x.textContent = t('dir.' + d); dial.append(x); });
-    dial.append(svg('g', { transform: `rotate(${q} 100 100)` }, svg('path', { d: 'M100 40l9 22-9-5-9 5z', fill: 'var(--rose)' }), svg('line', { x1: 100, x2: 100, y1: 58, y2: 72, stroke: 'var(--rose)', 'stroke-width': 2 }), svg('rect', { x: 93, y: 22, width: 14, height: 14, rx: 2, fill: 'var(--pearl)', stroke: 'var(--rose)' })));
+    for (let a = 0; a < 360; a += 10) dial.append(svg('line', { x1: 100, x2: 100, y1: 6, y2: a % 90 ? (a % 30 ? 10 : 14) : 18, stroke: a % 90 ? 'var(--text-3)' : 'var(--gold-text)', 'stroke-width': a % 90 ? 0.8 : 1.6, transform: `rotate(${a} 100 100)` }));
+    ['n', 'e', 's', 'w'].forEach((d, i) => { const x = svg('text', { x: 100, y: 32, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 600, fill: d === 'n' ? 'var(--accent)' : 'var(--text-2)', transform: `rotate(${i * 90} 100 100)` }); x.textContent = t('dir.' + d); dial.append(x); });
+    dial.append(svg('g', { transform: `rotate(${q} 100 100)` }, svg('path', { d: 'M100 40l9 22-9-5-9 5z', fill: 'var(--accent)' }), svg('line', { x1: 100, x2: 100, y1: 58, y2: 72, stroke: 'var(--accent)', 'stroke-width': 2 }), svg('rect', { x: 93, y: 22, width: 14, height: 14, rx: 2, fill: 'var(--surface)', stroke: 'var(--accent)' })));
     const status = h('p', { class: 'muted', role: 'status', style: { textAlign: 'center' } }, t('qibla.northUp'));
     const help = h('div');
     let shown = 0;

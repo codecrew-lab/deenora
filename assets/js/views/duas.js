@@ -91,7 +91,7 @@ export async function render({ route, params }) {
   const body = h('div', { class: 'stack' });
   let tab = params[0] || 'browse';
   const views = {
-    browse: () => [h('section', { class: 'card rose' }, cardTitle(t('dash.dua')), duaItem(dailyDua(todayKey()))), DUA_GROUPS.map((g) => h('section', {}, h('h2', { class: 'eyebrow', style: { margin: '10px 0' } }, t('group.' + g)), h('div', { class: 'cat-grid' }, DUA_CATEGORIES.filter((c) => c.group === g).map((c) => h('a', { class: 'cat-tile', href: '#/duas/c/' + c.id }, icon(c.icon), t('cat.' + c.id), h('small', {}, num(duasIn(c.id).length)))))))],
+    browse: () => [h('section', { class: 'card' }, cardTitle(t('dash.dua')), duaItem(dailyDua(todayKey()))), DUA_GROUPS.map((g) => h('section', {}, h('h2', { class: 'eyebrow', style: { margin: '10px 0' } }, t('group.' + g)), h('div', { class: 'cat-grid' }, DUA_CATEGORIES.filter((c) => c.group === g).map((c) => h('a', { class: 'cat-tile', href: '#/duas/c/' + c.id }, icon(c.icon), t('cat.' + c.id), h('small', {}, num(duasIn(c.id).length)))))))],
     saved: () => { const ds = state.duas.saved.map(getDua).filter(Boolean); return ds.length ? list(ds) : emptyState('bookmark', t('dua.noSaved'), t('dua.noSavedText')); },
     recent: () => { const ds = state.duas.recent.map(getDua).filter(Boolean); return ds.length ? list(ds) : emptyState('clock', t('dua.noRecent'), t('dua.noRecentText')); },
     collections: () => [h('button', { class: 'btn', style: { justifySelf: 'start' }, onclick: async () => { const n = await promptDialog({ title: t('dua.newCollection'), label: t('common.name') }); if (n) { update((s) => s.duas.collections.push({ id: uid(), name: n, ids: [] })); draw(); } } }, icon('plus', 'sm'), t('dua.newCollection')),

@@ -1,15 +1,37 @@
 # DEENORA
 
-A free Muslim lifestyle web app: worldwide prayer times, Quran (reader and book mode), duas, dhikr, Qibla, Ramadan, and private wellness and growth tools. No adverts, no plans, no location tracking.
+*A quieter space for a stronger connection with Allah.*
 
-Static HTML, CSS and JavaScript modules. No build step.
+A free web app built around four things: **Salah, Dhikr, Al-Quran and Hifz**. No adverts, no paid parts, no account needed, no location tracking. It installs on a phone or computer and keeps working without a connection.
 
-- Live: https://codecrew-lab.github.io/deenora/
-- Preview: `node tools/preview-server.mjs`, then open http://127.0.0.1:5620/
-- After adding or removing files: `node tools/precache.mjs`
-- Tests (need Chrome and puppeteer-core): the files in `tests/`; `W=360` picks a width for `screens.mjs` and `layout.mjs`
-- Accounts and sync are optional and use Supabase: `supabase/migrations/`
+| | |
+|---|---|
+| Live | https://codecrew-lab.github.io/deenora/ |
+| What is finished, tested and missing | [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) |
+| Running and publishing it | [docs/SETUP.md](docs/SETUP.md) |
+| Where the religious content comes from, and licences | [docs/SOURCES.md](docs/SOURCES.md) |
+| What it cannot do | [docs/LIMITATIONS.md](docs/LIMITATIONS.md) |
 
-What has and has not been checked: [docs/status.md](docs/status.md)
+## Start it
 
-Services: AlAdhan (prayer times), Tanzil (Quran text), Al Quran Cloud (translation, recitation), Open-Meteo (city search).
+```
+node tools/preview-server.mjs
+```
+
+Then open http://127.0.0.1:5620/. There is nothing to build or install: it is plain HTML, CSS and JavaScript modules.
+
+## How it is arranged
+
+| Folder | What is in it |
+|---|---|
+| `assets/js/core` | Storage, routing, time and dates, interface pieces, menstruation mode |
+| `assets/js/services` | Prayer times, Quran text, recitation, Hifz, reminders, sync, search |
+| `assets/js/views` | One file for each screen |
+| `assets/js/data` | Duas, adhkar, voluntary prayers, articles |
+| `assets/quran` | The Quran text, page and juz tables, tajweed positions |
+| `supabase` | Optional account, sync and closed-app reminders |
+| `tests`, `tools` | Checks in a real browser; scripts that make the tables, pictures and offline list |
+
+Personal records live in IndexedDB on the device. They leave it only if the user signs in to sync.
+
+**Never edit `assets/quran/quran-uthmani.txt`.** The app compares its fingerprint before showing it and refuses a changed copy.

@@ -1,123 +1,37 @@
-/* DEENORA design tokens — Rose Quartz Liquid Glass.
-   Every colour, radius, shadow, blur, space and motion value used by the UI lives here. */
+/* DEENORA design tokens. Ivory and deep emerald with a little gold. Every colour used by the interface lives here. */
 :root {
-  /* Surfaces */
-  --bg-0: #160F17;
-  --bg-1: #211722;
-  --bg-2: #2A1C29;
-  --bg-3: #352333;
-
-  /* Brand */
-  --rose: #E9A9C0;
-  --rose-deep: #C9789A;
-  --blush: #F4C8D7;
-  --pearl: #FFF5F7;
-  --champagne: #D9BDA9;
-  --champagne-deep: #B89A84;
-  --mauve: #8E6A86;
-
-  /* Text */
-  --text-1: #FFF5F7;
-  --text-2: #BDAEB8;
-  --text-3: #A999A5;
-  --text-on-rose: #2A1220;
-
-  /* Status (kept inside the rose family, never green/blue) */
-  --ok: #F4C8D7;          /* completed */
-  --ok-fill: #E9A9C0;
-  --late: #D9BDA9;        /* prayed late */
-  --missed: #9D5C74;      /* missed */
-  --untracked: rgba(255, 235, 243, 0.14);
-  --danger: #F08A9F;
-
-  /* Glass */
-  --glass-border: rgba(255, 235, 243, 0.16);
-  --glass-border-strong: rgba(255, 235, 243, 0.28);
-  --glass-bg: rgba(255, 225, 237, 0.075);
-  --glass-bg-2: rgba(255, 225, 237, 0.11);
-  --glass-bg-3: rgba(255, 225, 237, 0.16);
-  --glass-highlight: rgba(255, 255, 255, 0.22);
-  --glass-inner: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(255, 235, 243, 0.04);
-  --glass-blur: 18px;
-  --glass-blur-lg: 28px;
-  --glass-sat: 150%;
-
-  /* Elevation */
-  --shadow-1: 0 1px 2px rgba(10, 4, 10, 0.35), 0 4px 14px rgba(10, 4, 10, 0.22);
-  --shadow-2: 0 2px 6px rgba(10, 4, 10, 0.35), 0 14px 38px rgba(10, 4, 10, 0.38);
-  --shadow-3: 0 6px 18px rgba(10, 4, 10, 0.4), 0 30px 80px rgba(10, 4, 10, 0.5);
-  --glow-rose: 0 0 0 1px rgba(233, 169, 192, 0.35), 0 8px 30px rgba(233, 169, 192, 0.22);
-
-  /* Geometry */
-  --r-xs: 8px;
-  --r-sm: 12px;
-  --r-md: 18px;
-  --r-lg: 24px;
-  --r-xl: 32px;
-  --r-pill: 999px;
-
-  /* Space (4pt scale) */
-  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px;
-  --s-6: 24px; --s-8: 32px; --s-10: 40px; --s-12: 48px; --s-16: 64px; --s-20: 80px;
-
-  /* Type */
-  --font-display: "Fraunces", "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --primary: #17372F; --primary-2: #244A3B; --gold: #B99A61; --gold-light: #D7C18C;
+  --bg-0: #F5F0E5; --bg-1: #EFE9DB; --surface: #FFFCF5; --surface-2: #F8F3E8;
+  --text-1: #242A25; --text-2: #5F6158; --text-3: #6B6C62; /* #77776D from the brief, a step darker so small text passes AA */
+  --accent: #17372F; --on-accent: #FFFCF5; --gold-text: #7A6030;
+  --soft: rgba(23, 55, 47, 0.07); --soft-2: rgba(23, 55, 47, 0.12); --gold-soft: rgba(185, 154, 97, 0.16);
+  --line: rgba(36, 42, 37, 0.11); --line-2: rgba(36, 42, 37, 0.2); --untracked: rgba(36, 42, 37, 0.13);
+  --done: #2F6653; --late: #B99A61; --missed: #A2604F; --danger: #97402F;
+  --bar: #17372F; --bar-text: #F8F3E6; --band: #E7DFCC; --pill: #E3DAC4; --pill-text: #17372F; --now: rgba(185, 154, 97, 0.24);
+  --tj-g: #B35C00; --tj-k: #C22F2B; --tj-d: #8A3FA6; --tj-i: #1F66A8; --tj-q: #2B7A2E; /* tajweed rules */
+  --shadow-1: 0 1px 2px rgba(36, 42, 37, 0.05); --shadow-2: 0 10px 34px rgba(36, 42, 37, 0.14);
+  --r-sm: 10px; --r-md: 14px; --r-lg: 18px; --r-pill: 999px;
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px; --s-10: 40px; --s-16: 64px;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
   --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-arabic: "Amiri", "Noto Naskh Arabic", "Scheherazade New", "Traditional Arabic", serif;
-  --font-quran: "Amiri Quran", "Amiri", "Noto Naskh Arabic", serif;
-  --fs-xs: 0.75rem; --fs-sm: 0.875rem; --fs-md: 1rem; --fs-lg: 1.125rem;
-  --fs-xl: 1.375rem; --fs-2xl: 1.75rem; --fs-3xl: 2.25rem; --fs-4xl: 3rem;
-  --fs-hero: clamp(2.6rem, 6.4vw, 5.6rem);
+  --font-arabic: "Amiri", "Noto Naskh Arabic", "Traditional Arabic", serif;
+  --font-quran: "Scheherazade New", "Amiri", serif;
+  --fs-xs: 0.75rem; --fs-sm: 0.875rem; --fs-md: 1rem; --fs-lg: 1.125rem; --fs-2xl: 1.55rem;
   --arabic-scale: 1; /* user setting */
-
-  /* Motion */
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
-  --t-fast: 140ms;
-  --t-med: 260ms;
-  --t-slow: 520ms;
-
-  /* Layout */
-  --sidebar-w: 248px;
-  --content-max: 1180px;
-  --bottom-nav-h: 72px;
-  --safe-b: env(safe-area-inset-bottom, 0px);
-
-  color-scheme: dark;
-}
-
-/* "Pearl" light theme: same identity, inverted luminance */
-:root[data-theme="pearl"] {
-  --bg-0: #FBF1F3;
-  --bg-1: #F6E6EA;
-  --bg-2: #F0DCE2;
-  --bg-3: #E8CED6;
-  --text-1: #2A1624;
-  --text-2: #5A4253;
-  --text-3: #6C5664;
-  --rose: #A04468;
-  --rose-deep: #873655;
-  --blush: #973F62;
-  --champagne: #76533B;
-  --ok: #B8577D;
-  --ok-fill: #C9789A;
-  --late: #8A6247;
-  --missed: #7D3A55;
-  --untracked: rgba(80, 30, 60, 0.12);
-  --glass-border: rgba(120, 50, 85, 0.14);
-  --glass-border-strong: rgba(120, 50, 85, 0.24);
-  --glass-bg: rgba(255, 255, 255, 0.55);
-  --glass-bg-2: rgba(255, 255, 255, 0.7);
-  --glass-bg-3: rgba(255, 255, 255, 0.85);
-  --glass-highlight: rgba(255, 255, 255, 0.9);
-  --glass-inner: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.3);
-  --shadow-1: 0 1px 2px rgba(90, 30, 60, 0.08), 0 4px 14px rgba(90, 30, 60, 0.07);
-  --shadow-2: 0 2px 6px rgba(90, 30, 60, 0.08), 0 14px 38px rgba(90, 30, 60, 0.1);
-  --shadow-3: 0 6px 18px rgba(90, 30, 60, 0.1), 0 30px 80px rgba(90, 30, 60, 0.14);
-  --text-on-rose: #FFF5F7;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1); --t-fast: 120ms; --t-med: 220ms; --t-slow: 380ms;
+  --sidebar-w: 232px; --content-max: 1080px; --bottom-nav-h: 62px; --safe-b: env(safe-area-inset-bottom, 0px); --safe-t: env(safe-area-inset-top, 0px);
   color-scheme: light;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  :root { --t-fast: 1ms; --t-med: 1ms; --t-slow: 1ms; }
+:root[data-theme="dark"] {
+  --bg-0: #0E1F1A; --bg-1: #12271F; --surface: #15302A; --surface-2: #1A3830;
+  --text-1: #F5F0E5; --text-2: #BDC2B4; --text-3: #A3AA9C;
+  --accent: #D7C18C; --on-accent: #17291F; --gold-text: #D7C18C;
+  --soft: rgba(215, 193, 140, 0.09); --soft-2: rgba(215, 193, 140, 0.16); --gold-soft: rgba(215, 193, 140, 0.13);
+  --line: rgba(245, 240, 229, 0.11); --line-2: rgba(245, 240, 229, 0.22); --untracked: rgba(245, 240, 229, 0.15);
+  --done: #8FC3A6; --late: #D7C18C; --missed: #D08F7C; --danger: #EDA08D;
+  --bar: #17372F; --bar-text: #F5F0E5; --band: #1D4338; --pill: #27554A; --pill-text: #F5F0E5; --now: rgba(215, 193, 140, 0.2);
+  --tj-g: #F0A04B; --tj-k: #FF7B72; --tj-d: #D79BEE; --tj-i: #7FBCF5; --tj-q: #7BD37A;
+  --shadow-1: none; --shadow-2: 0 12px 40px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
 }
+@media (prefers-reduced-motion: reduce) { :root { --t-fast: 1ms; --t-med: 1ms; --t-slow: 1ms; } }

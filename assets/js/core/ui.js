@@ -116,18 +116,6 @@ export function tick(freq = 880) {
   } catch { /* audio unavailable */ }
 }
 
-/** Glass ripple on any .btn press (delegated once) */
-export function installRipple() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  document.addEventListener('pointerdown', (e) => {
-    const b = e.target.closest('.btn');
-    if (!b || b.disabled) return;
-    const r = b.getBoundingClientRect(), s = Math.max(r.width, r.height);
-    const dot = h('span', { class: 'ripple', style: { width: s + 'px', height: s + 'px', left: e.clientX - r.left - s / 2 + 'px', top: e.clientY - r.top - s / 2 + 'px' } });
-    b.append(dot); setTimeout(() => dot.remove(), 650);
-  }, { passive: true });
-}
-
 export const loader = () => h('div', { class: 'loader', role: 'status', 'aria-label': t('common.loading') }, h('i'), h('i'), h('i'));
 
 export function emptyState(iconName, title, text, action) {

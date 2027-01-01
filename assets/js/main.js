@@ -1,46 +1,32 @@
 // DEENORA boot + router + navigation chrome.
 import { h, icon, clear, wordmark, $ } from './core/dom.js';
-import { state, update, subscribe } from './core/store.js';
+import { state, update } from './core/store.js';
 import { setLang, t } from './core/i18n.js';
-import { installRipple, toast } from './core/ui.js';
-import { PRIMARY, GROUPS as ALL_GROUPS, sectionOf } from './core/nav.js';
+import { toast } from './core/ui.js';
+import { PRIMARY, GROUPS, sectionOf } from './core/nav.js';
+import { mountPlayer } from './views/playerbar.js';
+import { stop as stopAudio } from './services/player.js';
 import { paused, routePaused } from './core/pause.js';
 import { askReading, pending } from './services/readsession.js';
 import { pushReady } from './services/push.js';
 import { installed, postponed, later, onInstall, installButton, installSlot } from './services/install.js';
 
-// Paused modules leave the navigation; opening one directly shows a short message.
-const GROUPS = ALL_GROUPS;
 const lock = (id) => routePaused(id) && h('span', { class: 'lock', title: t('pause.locked') }, icon('lock', 'sm'), h('span', { class: 'sr-only' }, t('pause.locked')));
 
 const VIEWS = {
   welcome: () => import('./views/landing.js'),
-  home: () => import('./views/dashboard.js'),
-  myday: () => import('./views/myday.js'),
-  spiritual: () => import('./views/hub.js'),
-  wellness: () => import('./views/hub.js'),
-  growth: () => import('./views/hub.js'),
+  home: () => import('./views/home.js'),
   salah: () => import('./views/salah.js'),
   times: () => import('./views/times.js'),
+  dhikr: () => import('./views/dhikr.js'),
   quran: () => import('./views/quran.js'),
+  hifz: () => import('./views/hifz.js'),
   duas: () => import('./views/duas.js'),
   dua: () => import('./views/duas.js'),
-  dhikr: () => import('./views/dhikr.js'),
   qibla: () => import('./views/qibla.js'),
   ramadan: () => import('./views/ramadan.js'),
   learn: () => import('./views/learn.js'),
-  deeds: () => import('./views/deeds.js'),
-  water: () => import('./views/water.js'),
-  exercise: () => import('./views/exercise.js'),
-  walking: () => import('./views/walking.js'),
-  sleep: () => import('./views/sleep.js'),
-  mood: () => import('./views/mood.js'),
-  habits: () => import('./views/habits.js'),
-  tasks: () => import('./views/tasks.js'),
-  reading: () => import('./views/reading.js'),
-  goals: () => import('./views/goals.js'),
-  routines: () => import('./views/routines.js'),
-  insights: () => import('./views/insights.js'),
+  downloads: () => import('./views/downloads.js'),
   settings: () => import('./views/settings.js'),
   reminders: () => import('./views/reminders.js'),
   search: () => import('./views/search.js'),
@@ -92,13 +78,14 @@ async function render() {
   const el = out instanceof Node ? out : out?.el;
   current.destroy = out?.destroy || null;
   // The reading room: while the Quran is open nothing else is on the screen
-  const was = document.body.classList.contains('reading'), reading = el.matches('.reader, .book-page');
+  const was = document.body.classList.contains('reading'), reading = el.matches('.rd');
+  if (paused()) stopAudio();
   document.body.classList.toggle('reading', reading);
   if (was && !reading) import('./services/notify.js').then((m) => m.releaseHeld());
   clear(host);
   if (!isLanding) {
     const section = sectionOf(route);
-    if (GROUPS[section] && section !== route && !routePaused(section)) host.append(subNav(section, route));
+    if (GROUPS[section] && !routePaused(section) && !(route === 'dhikr' && params.length)) host.append(subNav(section, route));
   }
   el.classList.add('view-enter');
   host.append(el);
@@ -110,10 +97,9 @@ async function render() {
   if (!isLanding && document.activeElement === document.body) $('#main').focus({ preventScroll: true });
 }
 
+/** The few pages that belong to Salah or Dhikr */
 function subNav(section, route) {
-  return h('nav', { class: 'subnav', 'aria-label': t('nav.' + section) },
-    h('a', { href: '#/' + section, class: 'chip' }, icon('chevL', 'sm flip-rtl'), t('nav.' + section)),
-    GROUPS[section].map((i) => h('a', { href: '#/' + i.id, class: 'chip' + (i.id === route || (route === 'dua' && i.id === 'duas') ? ' on' : ''), 'aria-current': i.id === route ? 'page' : null }, t('nav.' + i.id), lock(i.id))));
+  return h('nav', { class: 'subnav', 'aria-label': t('nav.' + section) }, [{ id: section }, ...GROUPS[section]].map((i) => { const on = i.id === route || (route === 'dua' && i.id === 'duas'); return h('a', { href: '#/' + i.id, class: 'chip' + (on ? ' on' : ''), 'aria-current': on ? 'page' : null }, t((i.id === section ? 'sub.' : 'nav.') + i.id)); }));
 }
 
 function navLink(id, ic, activeRoute) {
@@ -127,13 +113,10 @@ function renderChrome(route) {
   clear(side).append(
     h('a', { href: '#/home', class: 'brand', 'aria-label': 'DEENORA' }, wordmark()),
     h('button', { class: 'btn search-trigger', onclick: () => go('search') }, icon('search', 'sm'), h('span', { class: 'grow' }, t('search.placeholderShort')), h('kbd', {}, '/')),
-    h('div', { class: 'nav-group' }, PRIMARY.map((p) => {
-      const on = p.route === route || section === p.route;
-      return h('a', { class: 'nav-link', href: '#/' + p.route, 'aria-current': on && !(GROUPS[p.route] && route !== p.route) ? 'page' : null, 'data-open': on ? 'true' : null }, icon(p.icon), h('span', {}, t('nav.' + p.id)), lock(p.id));
-    })),
-    ...Object.keys(GROUPS).filter((g) => g === section && !routePaused(g)).map((g) => h('div', { class: 'nav-group' }, h('p', { class: 'eyebrow' }, t('nav.' + g)), GROUPS[g].map((i) => navLink(i.id, i.icon, route)))),
+    h('div', { class: 'nav-group' }, PRIMARY.map((p) => navLink(p.route, p.icon, route))),
     h('div', { class: 'sidebar-foot' },
-      installSlot(() => h('div', { class: 'inst-side' }, h('b', {}, t('inst.title')), h('p', {}, t('inst.short')), installButton('btn primary'))),
+      installSlot(() => h('div', { class: 'inst-side' }, installButton('btn primary'))),
+      navLink('downloads', 'download', route),
       navLink('reminders', 'bell', route),
       navLink('settings', 'settings', route),
       h('p', { class: 'free-note' }, t('brand.freeNote'))),
@@ -167,10 +150,11 @@ function drawStrip(route) {
 }
 
 function applyTheme() {
-  document.documentElement.dataset.theme = state.prefs.theme === 'pearl' ? 'pearl' : '';
+  const dark = state.prefs.theme === 'dark' || (state.prefs.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   document.documentElement.style.setProperty('--arabic-scale', state.prefs.arabicScale || 1);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = state.prefs.theme === 'pearl' ? '#FBF1F3' : '#160F17';
+  if (meta) meta.content = dark ? '#0E1F1A' : '#F5F0E5';
 }
 
 export async function refreshAll() { applyTheme(); render(); }
@@ -184,7 +168,8 @@ async function boot() {
   }
   await setLang('en');
   applyTheme();
-  installRipple();
+  mountPlayer();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
   window.addEventListener('hashchange', render);
   document.addEventListener('keydown', (e) => {
     if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) && !document.querySelector('.overlay')) { e.preventDefault(); go('search'); }
@@ -203,10 +188,11 @@ async function boot() {
     (await import('./services/hijrilive.js')).startHijriLive();
   }, 600);
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    const had = !!navigator.serviceWorker.controller; let told = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !told) { told = true; toast(t('common.updated'), { action: t('common.reload'), onAction: () => location.reload(), ms: 15000 }); } });
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
 }
 
-subscribe(() => { /* views subscribe for themselves; chrome only changes on navigation */ });
 window.DEENORA = { go, refreshAll, state, update };
 boot();

@@ -5,8 +5,7 @@ import { t } from '../core/i18n.js';
 import { toast } from '../core/ui.js';
 import { zoned, todayKey, weekday, hijri } from '../core/time.js';
 import { getDay } from './prayer.js';
-import { paused, routePaused, itemPaused, openItems, PAUSES } from '../core/pause.js';
-import { habitDue } from './metrics.js';
+import { paused, routePaused, itemPaused, PAUSES } from '../core/pause.js';
 
 const FK = 'deenora:fired';
 export const supported = () => 'Notification' in window;
@@ -14,19 +13,19 @@ export const permission = () => (supported() ? Notification.permission : 'unsupp
 export async function askPermission() { if (!supported()) return 'unsupported'; return Notification.permission === 'default' ? Notification.requestPermission() : Notification.permission; }
 const toMin = (hm) => { const [h, m] = hm.split(':').map(Number); return h * 60 + m; };
 
+/** Reminders DEENORA still offers; older ones stay in the saved data but are silent */
+export const shown = (it) => !!it.label || ['morning', 'evening', 'quran', 'hifz', 'dua'].includes(it.id);
 /** Everything scheduled for a day: [{ id, min, title, body, route }] in the chosen city's time. */
 export async function planFor(k) {
   const r = state.reminders, dow = weekday(k), out = [];
   for (const it of r.items) {
-    if (!it.on || !it.time || !it.days.includes(dow)) continue;
+    if (!shown(it) || !it.on || !it.time || !it.days.includes(dow)) continue;
     const title = it.label || t('rem.' + it.id), body = it.label ? '' : t('rem.' + it.id + '.body');
-    const route = it.route || { morning: 'dhikr', evening: 'dhikr', dua: 'duas' }[it.id] || it.id;
-    if (routePaused(route) || itemPaused(it)) continue; // spiritual reminders wait while menstruation mode is on
+    const route = it.route || { morning: 'dhikr/morning', evening: 'dhikr/evening', dua: 'duas' }[it.id] || it.id;
+    if (routePaused(route.split('/')[0]) || itemPaused(it)) continue; // spiritual reminders wait while menstruation mode is on
     const start = toMin(it.time), end = it.every && it.until ? toMin(it.until) : start;
     for (let m = start, n = 0; m <= end && n < 24; m += Math.max(30, it.every || 1440), n++) out.push({ id: `${it.id}@${m}`, min: m, title, body, route });
   }
-  for (const hb of openItems(state.habits)) if (hb.remind && habitDue(hb, k) && !hb.done[k]) out.push({ id: 'h' + hb.id, min: toMin(hb.remind), title: hb.name, body: t('rem.habit'), route: 'habits' });
-  for (const x of state.tasks) if (x.remind && !x.done && x.due === k && x.dueTime) out.push({ id: 't' + x.id, min: toMin(x.dueTime), title: x.title, body: t('rem.task'), route: 'tasks' });
   const fast = r.ramadan && hijri(k).m === 9;
   if (state.location && (r.prayer || fast) && !(paused() && PAUSES.prayerReminders)) {
     try {
@@ -53,7 +52,7 @@ export function resetPlan() { plan = null; }
 export async function check() {
   const k = todayKey(), z = zoned(), now = z.h * 60 + z.mi;
   const r = state.reminders;
-  if (!r.prayer && !r.ramadan && !r.items.some((x) => x.on) && !state.habits.some((x) => x.remind) && !state.tasks.some((x) => x.remind)) return;
+  if (!r.prayer && !r.ramadan && !r.items.some((x) => x.on)) return;
   if (!plan || planKey !== k + state.updatedAt) { plan = await planFor(k); planKey = k + state.updatedAt; }
   let fired; try { fired = JSON.parse(localStorage.getItem(FK)) || {}; } catch { fired = {}; }
   if (fired.day !== k) fired = { day: k, ids: [] };
