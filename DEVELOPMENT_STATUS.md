@@ -1,6 +1,6 @@
 # Development status
 
-Updated 1 January 2027. The rebuild is on the branch `quiet-space`. It is **not live**: the live site still shows the earlier version.
+Updated 1 January 2027. Published to the live site on the same day.
 
 ## Completed
 - **Home:** greeting, dates, city, next prayer and countdown, five prayers, adhkar shortcuts, continue reading, today's revision, short summary
@@ -44,6 +44,6 @@ None to run it. Accounts and closed-app reminders use the existing Supabase proj
 **Not tested:** a real iPhone or Android phone (installing, reminders, compass), Safari and Firefox, sign-up with a real email address, a screen reader used by a person.
 
 ## Next steps
-1. Try it on a real phone, then merge `quiet-space` into `main` to publish
+1. Try it on real phones: installing, reminders and the compass
 2. Have the religious content reviewed
 3. Ask Google to review the Safe Browsing warning on codecrew-lab.github.io, or move to DEENORA's own address
